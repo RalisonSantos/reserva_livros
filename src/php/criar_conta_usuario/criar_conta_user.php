@@ -1,177 +1,76 @@
+<?php
+require_once __DIR__ . "/../seguranca/seguranca.php";
+require_once __DIR__ . "/../conexao/conexao.php";
+require_once __DIR__ . "/../bibliotecario/Bibliotecario.php";
+
+$mensagem = "";
+$erro = "";
+
+// Por segurança, esta tela cria somente o primeiro bibliotecário.
+// Depois disso, o cadastro público fica bloqueado para evitar que qualquer
+// visitante crie uma conta administrativa.
+
+if ($_SERVER["REQUEST_METHOD"] === "POST" && $totalBibliotecarios === 0) {
+    validarToken();
+
+    $nome = trim($_POST["nome"] ?? "");
+    $email = filter_var(trim($_POST["email"] ?? ""), FILTER_VALIDATE_EMAIL);
+    $senha = $_POST["senha"] ?? "";
+    $confirmarSenha = $_POST["confirmar_senha"] ?? "";
+
+    if ($nome === "" || !$email) {
+        $erro = "Informe seu nome e um e-mail válido.";
+    } elseif (strlen($senha) < 8) {
+        $erro = "A senha deve ter pelo menos 8 caracteres.";
+    } elseif ($senha !== $confirmarSenha) {
+        $erro = "As senhas não coincidem.";
+    } else {
+        try {
+            $bibliotecario = new Bibliotecario($pdo);
+            $bibliotecario->cadastrar($nome, $email, $senha);
+            $mensagem = "Conta de bibliotecário criada! Agora você pode entrar.";
+        } catch (PDOException $e) {
+            $erro = "Não foi possível criar a conta. Verifique se o e-mail já está cadastrado.";
+        }
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Criar conta | Biblioteca Digital</title>
-
-    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/criar_user/criar_conta_user.css">
 </head>
-
 <body>
+    <main class="caixa">
+        <img src="../../assets/image/logo.svg" alt="Biblioteca Digital" class="logo">
+        <h1>Cadastro do bibliotecário</h1>
+        <p class="subtitulo">Crie seu acesso administrativo</p>
 
-    <main class="cadastro">
+        <?php if ($mensagem): ?><p class="sucesso"><?= limparSaida($mensagem) ?></p><?php endif; ?>
+        <?php if ($erro): ?><p class="erro"><?= limparSaida($erro) ?></p><?php endif; ?>
 
-        <section class="cadastro-container">
+        <form method="POST">
+            <input type="hidden" name="token" value="<?= limparSaida(criarToken()) ?>">
 
+            <label for="nome">Nome completo</label>
+            <input type="text" id="nome" name="nome" required>
 
-            <div class="cadastro-logo">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" required>
 
-                <a href="../../index.html">
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" name="senha" minlength="8" required>
 
-                    <img
-                        src="../../assets/image/logo.svg"
-                        alt="Biblioteca Digital"
-                    >
+            <label for="confirmar_senha">Confirmar senha</label>
+            <input type="password" id="confirmar_senha" name="confirmar_senha" minlength="8" required>
 
-                </a>
+            <button type="submit">Criar conta</button>
+        </form>
 
-            </div>
-
-
-
-            <div class="cadastro-content">
-
-                <h1>Crie sua conta</h1>
-
-                <p class="cadastro-subtitulo">
-                    Faça parte da sua biblioteca digital
-                </p>
-
-
-
-                <form
-                    action="cadastro.php"
-                    method="POST"
-                    class="cadastro-form"
-                >
-
-                  
-                    <div class="campo">
-
-                        <label for="nome">
-                            Nome completo
-                        </label>
-
-                        <input
-                            type="text"
-                            id="nome"
-                            name="nome"
-                            placeholder="Digite seu nome completo"
-                            autocomplete="name"
-                            required
-                        >
-
-                    </div>
-
-
-         
-                    <div class="campo">
-
-                        <label for="email">
-                            E-mail
-                        </label>
-
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="Digite seu e-mail"
-                            autocomplete="email"
-                            required
-                        >
-
-                    </div>
-
-
-              
-                    <div class="campo">
-
-                        <label for="senha">
-                            Senha
-                        </label>
-
-                        <input
-                            type="password"
-                            id="senha"
-                            name="senha"
-                            placeholder="Crie uma senha"
-                            autocomplete="new-password"
-                            minlength="8"
-                            required
-                        >
-
-                    </div>
-
-
-                 
-                    <div class="campo">
-
-                        <label for="confirmar-senha">
-                            Confirmar senha
-                        </label>
-
-                        <input
-                            type="password"
-                            id="confirmar-senha"
-                            name="confirmar_senha"
-                            placeholder="Confirme sua senha"
-                            autocomplete="new-password"
-                            minlength="8"
-                            required
-                        >
-
-                    </div>
-
-
-                
-                    <label class="termos">
-
-                        <input
-                            type="checkbox"
-                            name="termos"
-                            required
-                        >
-
-                        <span>
-                            Concordo com os termos de uso
-                        </span>
-
-                    </label>
-
-
-                   
-                    <button
-                        type="submit"
-                        class="botao-cadastro"
-                    >
-                        Criar conta
-                    </button>
-
-                </form>
-
-
-             
-                <div class="possui-conta">
-
-                    <span>
-                        Já possui uma conta?
-                    </span>
-
-                    <a href="../login_usuario/login_usuario.php">
-                        Entrar
-                    </a>
-
-                </div>
-
-            </div>
-
-        </section>
-
+        <p class="voltar"><a href="../login/login.php">Voltar para o login</a></p>
     </main>
-
 </body>
-
 </html>
