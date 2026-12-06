@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar categoria | Biblioteca Digital</title>
+    <link rel="stylesheet" href="{{ base_url }}/css/categorias/cadastrar.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <header class="cabecalho">
+            <a href="{{ base_url }}/" class="logo-link">
+                <img
+                    src="{{ base_url }}/assets/image/logo.svg"
+                    alt="Biblioteca Digital"
+                    class="logo"
+                >
+            </a>
+
+            <h1>Biblioteca Digital</h1>
+            <p>Cadastro de categorias</p>
+
+            <nav class="navegacao">
+                <a href="{{ base_url }}/categorias">Gerenciar categorias</a>
+                <a href="{{ base_url }}/painel">Voltar ao painel</a>
+            </nav>
+        </header>
+
+        <section class="formulario">
+
+            <h2>Cadastrar nova categoria</h2>
+            <p class="descricao">Preencha os dados para adicionar uma categoria à biblioteca.</p>
+
+            {% if erro is defined and erro %}
+                <div class="erro">{{ erro }}</div>
+            {% endif %}
+
+            <form action="{{ base_url }}/categorias/cadastrar" method="POST">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div class="campo">
+                    <label for="nome">Nome da categoria</label>
+                    <input
+                        type="text"
+                        id="nome"
+                        name="nome"
+                        placeholder="Digite o nome da categoria"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="descricao">Descrição</label>
+                    <textarea
+                        id="descricao"
+                        name="descricao"
+                        placeholder="Digite a descrição da categoria"
+                        rows="5"
+                    ></textarea>
+                </div>
+
+                <button type="submit">Cadastrar categoria</button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

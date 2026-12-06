@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Perfil | Biblioteca Digital</title>
+
+    <link rel="stylesheet" href="{{ base_url }}/css/bibliotecario/perfil.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <header class="cabecalho">
+            <a href="{{ base_url }}/painel" class="logo-link">
+                <img
+                    src="{{ base_url }}/assets/image/logo.svg"
+                    alt="Biblioteca Digital"
+                    class="logo"
+                >
+            </a>
+
+            <h1>Meu Perfil</h1>
+            <p>Gerencie seus dados cadastrais.</p>
+        </header>
+
+        <nav class="navegacao">
+            <a href="{{ base_url }}/painel">Voltar ao painel</a>
+        </nav>
+
+        {% if mensagem %}
+            <p class="mensagem sucesso">{{ mensagem }}</p>
+        {% endif %}
+
+        {% if erro %}
+            <p class="mensagem erro">{{ erro }}</p>
+        {% endif %}
+
+        <form action="{{ base_url }}/bibliotecarios/perfil" method="POST">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div class="campo">
+                <label for="nome">Nome completo</label>
+                <input
+                    type="text"
+                    id="nome"
+                    name="nome"
+                    value="{{ bibliotecario.nome }}"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="email">E-mail</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ bibliotecario.email }}"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="senha">Nova senha</label>
+                <input
+                    type="password"
+                    id="senha"
+                    name="senha"
+                    minlength="8"
+                    placeholder="Deixe vazio para manter a senha atual"
+                >
+                <small>A senha deve ter pelo menos 8 caracteres.</small>
+            </div>
+
+            <button type="submit">Salvar alterações</button>
+
+        </form>
+
+    </main>
+
+</body>
+</html>

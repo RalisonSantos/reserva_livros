@@ -1,0 +1,155 @@
+<?php
+
+namespace App\Models;
+
+use PDO;
+
+class Usuario
+{
+    private PDO $conexao;
+
+    public function __construct(PDO $pdo)
+    {
+        $this->conexao = $pdo;
+    }
+
+    public function cadastrar(
+        string $nome,
+        string $email,
+        string $senha
+    ): bool {
+        if (
+            trim($nome) === "" ||
+            !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+            strlen($senha) < 8
+        ) {
+            throw new \InvalidArgumentException(
+                "Dados inválidos para cadastro."
+            );
+        }
+
+        $sql = $this->conexao->prepare(
+            "INSERT INTO usuarios (nome, email, senha)
+             VALUES (:nome, :email, :senha)"
+        );
+
+        return $sql->execute([
+            ":nome" => trim($nome),
+            ":email" => trim($email),
+            ":senha" => password_hash($senha, PASSWORD_DEFAULT)
+        ]);
+    }
+
+    public function login(string $email, string $senha): bool
+    {
+        $sql = $this->conexao->prepare(
+            "SELECT id, nome, email, senha
+             FROM usuarios
+             WHERE email = :email
+             LIMIT 1"
+        );
+
+        $sql->execute([
+            ":email" => $email
+        ]);
+
+        $usuario = $sql->fetch();
+
+        if ($usuario && password_verify($senha, $usuario["senha"])) {
+
+            // Encerra a sessão do bibliotecário
+            unset($_SESSION["bibliotecario_id"]);
+            unset($_SESSION["bibliotecario_nome"]);
+
+            session_regenerate_id(true);
+
+            $_SESSION["usuario_id"] = $usuario["id"];
+            $_SESSION["usuario_nome"] = $usuario["nome"];
+
+            return true;
+        }
+        return false;
+
+
+    }
+
+    public function buscarPorId(int $id): array|false
+    {
+        $sql = $this->conexao->prepare(
+            "SELECT id, nome, email
+             FROM usuarios
+             WHERE id = :id"
+        );
+
+        $sql->execute([
+            ":id" => $id
+        ]);
+
+        return $sql->fetch();
+    }
+
+
+    public function atualizarCadastro(
+        int $id,
+        string $nome,
+        string $email,
+        string $senha = ""
+    ): bool {
+
+        $nome = trim($nome);
+        $email = trim($email);
+
+        if ($nome === "" || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new \InvalidArgumentException("Informe um nome e um e-mail válido.");
+        }
+
+        if ($senha !== "" && strlen($senha) < 8) {
+            throw new \InvalidArgumentException("A senha precisa ter pelo menos 8 caracteres.");
+        }
+
+        $sql = $this->conexao->prepare(
+            "SELECT id FROM usuarios
+         WHERE email = :email AND id <> :id
+         LIMIT 1"
+        );
+
+        $sql->execute([
+            ":email" => $email,
+            ":id" => $id
+        ]);
+
+        if ($sql->fetch()) {
+            throw new \InvalidArgumentException("Este e-mail já está sendo utilizado.");
+        }
+
+        if ($senha !== "") {
+
+            $sql = $this->conexao->prepare(
+                "UPDATE usuarios
+             SET nome = :nome, email = :email, senha = :senha
+             WHERE id = :id"
+            );
+
+            return $sql->execute([
+                ":nome" => $nome,
+                ":email" => $email,
+                ":senha" => password_hash($senha, PASSWORD_DEFAULT),
+                ":id" => $id
+            ]);
+        }
+
+        $sql = $this->conexao->prepare(
+            "UPDATE usuarios
+         SET nome = :nome, email = :email
+         WHERE id = :id"
+        );
+
+        return $sql->execute([
+            ":nome" => $nome,
+            ":email" => $email,
+            ":id" => $id
+        ]);
+    }
+
+}
+?>

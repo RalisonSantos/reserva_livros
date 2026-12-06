@@ -1,0 +1,165 @@
+@import url("../main.css");
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 30px 15px;
+  background: #f4f4f8;
+  font-family: var(--quinary-font);
+  color: #333;
+}
+
+.container {
+  width: 100%;
+  max-width: 900px;
+  margin: auto;
+  padding: 35px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.cabecalho {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.logo-link {
+  display: inline-block;
+  margin-bottom: 15px;
+}
+
+.logo {
+  display: block;
+  width: 50px;
+  max-width: 100%;
+}
+
+.cabecalho h1 {
+  margin: 10px 0;
+  color: #3922b8;
+  font-size: 30px;
+}
+
+.cabecalho p {
+  color: #666;
+}
+
+.navegacao {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.navegacao a {
+  display: inline-block;
+  padding: 10px 16px;
+  color: #3922b8;
+  text-decoration: none;
+  border: 1px solid #3922b8;
+  border-radius: 6px;
+  transition: 0.2s;
+}
+
+.navegacao a:hover {
+  color: white;
+  background: #3922b8;
+}
+
+.formulario h2 {
+  margin-bottom: 10px;
+  color: #333;
+  font-size: 22px;
+}
+
+.descricao {
+  margin-bottom: 25px;
+  color: #666;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.campo label {
+  color: #444;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.campo input,
+.campo textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #333;
+  resize: vertical;
+}
+
+.campo input:focus,
+.campo textarea:focus {
+  outline: none;
+  border-color: #3922b8;
+  box-shadow: 0 0 0 2px rgba(57, 34, 184, 0.1);
+}
+
+.formulario button {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 6px;
+  background: #3922b8;
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.formulario button:hover {
+  background: #28168d;
+}
+
+.erro {
+  margin-bottom: 20px;
+  padding: 12px;
+  color: #a00000;
+  background: #ffe5e5;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 15px 10px;
+  }
+
+  .container {
+    padding: 22px 15px;
+  }
+
+  .cabecalho h1 {
+    font-size: 25px;
+  }
+
+  .navegacao {
+    flex-direction: column;
+  }
+
+  .navegacao a {
+    text-align: center;
+  }
+}

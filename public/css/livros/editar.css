@@ -1,0 +1,180 @@
+@import url("../main.css");
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 35px 20px;
+  background: #f4f4f8;
+  font-family: var(--quinary-font);
+  color: #333;
+}
+
+.container {
+  width: 100%;
+  max-width: 750px;
+  margin: 30px auto;
+  padding: 35px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.cabecalho {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.logo-link {
+  display: inline-block;
+  margin-bottom: 15px;
+}
+
+.logo {
+  display: block;
+  width: 55px;
+}
+
+h1 {
+  color: #3922b8;
+  margin-bottom: 8px;
+}
+
+.cabecalho p {
+  color: #666;
+  line-height: 1.5;
+}
+
+.navegacao {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.navegacao a {
+  color: #3922b8;
+  text-decoration: none;
+  padding: 10px 16px;
+  border: 1px solid #3922b8;
+  border-radius: 6px;
+  transition: 0.2s;
+}
+
+.navegacao a:hover {
+  color: white;
+  background: #3922b8;
+}
+
+.campo {
+  margin-bottom: 20px;
+}
+
+.campo label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 15px;
+  color: #333;
+  background: #fff;
+  outline: none;
+  transition: 0.2s;
+}
+
+.campo textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+  border-color: #3922b8;
+  box-shadow: 0 0 0 3px rgba(57, 34, 184, 0.1);
+}
+
+.campo input[type="file"] {
+  padding: 10px;
+  cursor: pointer;
+}
+
+.campo small {
+  display: block;
+  margin-top: 7px;
+  color: #777;
+}
+
+.capa-atual img {
+  display: block;
+  max-width: 180px;
+  max-height: 250px;
+  margin-top: 10px;
+  object-fit: contain;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 5px;
+}
+
+.capa-atual p {
+  color: #777;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  background: #3922b8;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #2d1995;
+}
+
+.mensagem {
+  padding: 13px;
+  margin-bottom: 20px;
+  border-radius: 6px;
+}
+
+.erro {
+  color: #a00000;
+  background: #ffeaea;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 15px;
+  }
+
+  .container {
+    padding: 25px 18px;
+  }
+
+  .navegacao {
+    flex-direction: column;
+  }
+
+  .navegacao a {
+    text-align: center;
+  }
+}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar autor | Biblioteca Digital</title>
+    <link rel="stylesheet" href="{{ base_url }}/css/autores/editar.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <header class="cabecalho">
+            <a href="{{ base_url }}/" class="logo-link">
+                <img
+                    src="{{ base_url }}/assets/image/logo.svg"
+                    alt="Biblioteca Digital"
+                    class="logo"
+                >
+            </a>
+
+            <h1>Biblioteca Digital</h1>
+            <p>Atualização dos dados do autor.</p>
+
+            <nav class="navegacao">
+                <a href="{{ base_url }}/autores">Gerenciar autores</a>
+                <a href="{{ base_url }}/painel">Voltar ao painel</a>
+            </nav>
+        </header>
+
+        <section class="formulario">
+
+            <h2>Editar autor</h2>
+            <p class="descricao">Altere as informações do autor e salve as modificações.</p>
+
+            {% if erro is defined and erro %}
+                <div class="erro">{{ erro }}</div>
+            {% endif %}
+
+            <form action="{{ base_url }}/autores/editar" method="POST">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="id" value="{{ autor.id }}">
+
+                <div class="campo">
+                    <label for="nome">Nome do autor</label>
+                    <input
+                        type="text"
+                        id="nome"
+                        name="nome"
+                        value="{{ autor.nome }}"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="biografia">Biografia</label>
+                    <textarea
+                        id="biografia"
+                        name="biografia"
+                        rows="5"
+                    >{{ autor.biografia }}</textarea>
+                </div>
+
+                <button type="submit">Salvar alterações</button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

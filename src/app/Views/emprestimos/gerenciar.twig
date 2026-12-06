@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar empréstimos</title>
+    <link rel="stylesheet" href="{{ base_url }}/css/emprestimos/gerenciar.css">
+</head>
+<body>
+
+<div class="container">
+
+    <header class="cabecalho">
+        <a href="{{ base_url }}/" class="logo-link">
+            <img src="{{ base_url }}/assets/image/logo.svg" alt="Logo" class="logo">
+        </a>
+
+        <h1>Gerenciar empréstimos</h1>
+        <p>Controle a retirada e a devolução dos livros.</p>
+
+        <nav class="navegacao">
+            <a href="{{ base_url }}/painel">Voltar ao painel</a>
+        </nav>
+    </header>
+
+    <section class="reservas">
+        <h2>Reservas aprovadas — aguardando retirada</h2>
+
+        {% if reservas is empty %}
+            <p class="vazio">Não existem reservas aguardando retirada.</p>
+        {% else %}
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Aluno</th>
+                            <th>Livro</th>
+                            <th>Local de retirada</th>
+                            <th>Data de retirada</th>
+                            <th>Confirmar retirada</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reserva in reservas %}
+                            <tr>
+                                <td>{{ reserva.nome_usuario }}</td>
+                                <td>{{ reserva.titulo_livro }}</td>
+                                <td>{{ reserva.local_retirada }}</td>
+                                <td>{{ reserva.data_retirada|date("d/m/Y H:i") }}</td>
+                                <td>
+                                    <form method="POST" action="{{ base_url }}/emprestimos/retirar" class="form-emprestimo">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <input type="hidden" name="reserva_id" value="{{ reserva.id }}">
+
+                                        <label>Prazo de empréstimo (dias)</label>
+                                        <input type="number" name="dias_emprestimo" value="7" min="1" required>
+
+                                        <button type="submit" class="botao-aprovar">
+                                            Confirmar retirada
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="reservas">
+        <h2>Empréstimos registrados</h2>
+
+        {% if emprestimos is empty %}
+            <p class="vazio">Nenhum empréstimo foi registrado.</p>
+        {% else %}
+            <div class="tabela-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Aluno</th>
+                            <th>Livro</th>
+                            <th>Data da retirada</th>
+                            <th>Prazo de devolução</th>
+                            <th>Data da devolução</th>
+                            <th>Status</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for emprestimo in emprestimos %}
+                            <tr>
+                                <td>{{ emprestimo.nome_usuario }}</td>
+                                <td>{{ emprestimo.titulo_livro }}</td>
+                                <td>{{ emprestimo.data_inicio|date("d/m/Y H:i") }}</td>
+                                <td>{{ emprestimo.data_prevista_devolucao|date("d/m/Y H:i") }}</td>
+                                <td>
+                                    {% if emprestimo.data_devolucao %}
+                                        {{ emprestimo.data_devolucao|date("d/m/Y H:i") }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if emprestimo.status == "ATIVO" %}
+                                        <span class="status status-aprovada">Ativo</span>
+                                    {% elseif emprestimo.status == "ATRASADO" %}
+                                        <span class="status status-recusada">Atrasado</span>
+                                    {% else %}
+                                        <span class="status status-concluida">Devolvido</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if emprestimo.status == "ATIVO" or emprestimo.status == "ATRASADO" %}
+                                        <form method="POST" action="{{ base_url }}/emprestimos/devolver">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <input type="hidden" name="emprestimo_id" value="{{ emprestimo.id }}">
+                                            <button type="submit" class="botao-recusar">
+                                                Confirmar devolução
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span class="processada">Concluído</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+
+</body>
+</html>

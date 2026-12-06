@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Aluno | Biblioteca Digital</title>
+
+    <link rel="stylesheet" href="{{ base_url }}/css/usuarios/painel.css">
+</head>
+<body>
+
+    <main class="painel">
+
+        <a href="{{ base_url }}/" class="logo-link">
+            <img
+                src="{{ base_url }}/assets/image/logo.svg"
+                alt="Biblioteca Digital"
+                class="logo"
+            >
+        </a>
+
+        <h1>Painel do aluno</h1>
+
+        <p class="boas-vindas">Bem-vindo, {{ usuario.nome }}.</p>
+
+        <nav class="links">
+            <a href="{{ base_url }}/usuarios/perfil">Meu perfil</a>
+            <a href="{{ base_url }}/livros/consultar">Consultar livros</a>
+            <a href="{{ base_url }}/usuarios/avaliacoes/minhas">Avaliar livros</a>
+            <a href="{{ base_url }}/reservas/minhas">Minhas reservas</a>
+        </nav>
+
+        <form action="{{ base_url }}/usuarios/logout" method="POST">
+            <button type="submit">Sair da conta</button>
+        </form>
+
+        <a href="{{ base_url }}/" class="voltar">
+            Voltar ao início
+        </a>
+
+    </main>
+
+</body>
+</html>

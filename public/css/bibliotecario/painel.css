@@ -1,0 +1,103 @@
+@import url("../main.css");
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 30px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4f4f8;
+    font-family: var(--quinary-font);
+}
+
+.painel {
+    width: 100%;
+    max-width: 760px;
+    padding: 35px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+.logo-link {
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.logo {
+    display: block;
+    width: 50px;
+    max-width: 100%;
+    height: auto;
+}
+
+.painel h1 {
+    color: #3922b8;
+}
+
+.painel h2 {
+    color: #333;
+    margin-top: 25px;
+}
+
+.boas-vindas {
+    color: #555;
+}
+
+.links {
+    display: grid;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.links a {
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    color: #3922b8;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.links a:hover {
+    background: #f1efff;
+    border-color: #3922b8;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    background: #3922b8;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2d1995;
+}
+
+.voltar {
+    display: inline-block;
+    margin-top: 20px;
+    color: #3922b8;
+    text-decoration: none;
+}
+
+.voltar:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .painel {
+        padding: 25px 20px;
+    }
+}

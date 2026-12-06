@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar livro | Biblioteca Digital</title>
+    <link rel="stylesheet" href="{{ base_url }}/css/livros/editar.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <header class="cabecalho">
+            <a href="{{ base_url }}/" class="logo-link">
+                <img src="{{ base_url }}/assets/image/logo.svg"
+                     alt="Biblioteca Digital" class="logo">
+            </a>
+
+            <h1>Editar livro</h1>
+            <p>Atualize as informações do livro cadastrado.</p>
+        </header>
+
+        <nav class="navegacao">
+            <a href="{{ base_url }}/livros">Gerenciar livros</a>
+            <a href="{{ base_url }}/painel">Voltar ao painel</a>
+        </nav>
+
+        {% if erro is defined and erro %}
+            <p class="mensagem erro">{{ erro }}</p>
+        {% endif %}
+
+        <form action="{{ base_url }}/livros/editar"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="id" value="{{ livro.id }}">
+
+            <div class="campo">
+                <label for="titulo">Título</label>
+                <input type="text" id="titulo" name="titulo"
+                       maxlength="150" value="{{ livro.titulo }}" required>
+            </div>
+
+            <div class="campo">
+                <label for="autor_id">Autor</label>
+                <select id="autor_id" name="autor_id" required>
+                    {% for autor in autores %}
+                        <option value="{{ autor.id }}"
+                            {% if autor.id == livro.autor_id %}selected{% endif %}>
+                            {{ autor.nome }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="categoria_id">Categoria</label>
+                <select id="categoria_id" name="categoria_id" required>
+                    {% for categoria in categorias %}
+                        <option value="{{ categoria.id }}"
+                            {% if categoria.id == livro.categoria_id %}selected{% endif %}>
+                            {{ categoria.nome }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="isbn">ISBN</label>
+                <input type="text" id="isbn" name="isbn"
+                       maxlength="20" value="{{ livro.isbn }}">
+            </div>
+
+            <div class="campo">
+                <label for="ano_publicacao">Ano de publicação</label>
+                <input type="number" id="ano_publicacao" name="ano_publicacao"
+                       min="1901" max="2155" value="{{ livro.ano_publicacao }}">
+            </div>
+
+            <div class="campo">
+                <label for="descricao">Descrição</label>
+                <textarea id="descricao" name="descricao"
+                          rows="5">{{ livro.descricao }}</textarea>
+            </div>
+
+            <div class="campo capa-atual">
+                <label>Foto atual da capa</label>
+
+                {% if livro.arquivo %}
+                    <img src="{{ base_url }}/{{ livro.arquivo }}"
+                         alt="Capa do livro {{ livro.titulo }}">
+                {% else %}
+                    <p>Este livro ainda não possui capa.</p>
+                {% endif %}
+            </div>
+
+            <div class="campo">
+                <label for="arquivo">Escolher nova foto da capa</label>
+                <input type="file" id="arquivo" name="arquivo"
+                       accept="image/jpeg,image/png,image/webp">
+                <small>Deixe sem selecionar caso queira manter a capa atual.</small>
+            </div>
+
+            <button type="submit">Salvar alterações</button>
+        </form>
+
+    </main>
+
+</body>
+</html>

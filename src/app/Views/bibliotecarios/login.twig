@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Biblioteca Digital</title>
+
+    <link rel="stylesheet" href="{{ base_url }}/css/login/login.css">
+</head>
+
+<body>
+
+    <main class="caixa">
+
+        <a href="{{ base_url }}/">
+            <img
+                src="{{ base_url }}/assets/image/logo.svg"
+                alt="Biblioteca Digital"
+                class="logo"
+            >
+        </a>
+
+        <h1>Acesso do bibliotecário</h1>
+
+        <p class="subtitulo">
+            Entre com sua conta administrativa
+        </p>
+
+        {% if erro %}
+            <p class="erro">{{ erro }}</p>
+        {% endif %}
+
+        <form method="POST">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <label for="email">E-mail</label>
+
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Digite seu e-mail"
+                autocomplete="email"
+                required
+            >
+
+            <label for="senha">Senha</label>
+
+            <input
+                type="password"
+                id="senha"
+                name="senha"
+                placeholder="Digite sua senha"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">
+                Entrar
+            </button>
+
+        </form>
+
+        <p class="cadastro">
+            Ainda não tem acesso?
+            <a href="{{ base_url }}/bibliotecarios/cadastrar">
+                Criar conta de bibliotecário
+            </a>
+        </p>
+
+    </main>
+
+</body>
+</html>

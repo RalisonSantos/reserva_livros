@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas Reservas | Biblioteca Digital</title>
+
+    <link rel="stylesheet" href="{{ base_url }}/css/reservas/minhas.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <header class="cabecalho">
+
+            <a href="{{ base_url }}/" class="logo-link">
+                <img
+                    src="{{ base_url }}/assets/image/logo.svg"
+                    alt="Biblioteca Digital"
+                    class="logo"
+                >
+            </a>
+
+            <h1>Minhas Reservas</h1>
+            <p>Olá, {{ usuario_nome }}! Acompanhe suas solicitações de livros.</p>
+
+            <nav class="navegacao">
+                <a href="{{ base_url }}/usuarios/painel">Meu painel</a>
+                <a href="{{ base_url }}/">Voltar ao início</a>
+                <a href="{{ base_url }}/livros/consultar">Consultar livros</a>
+            </nav>
+
+        </header>
+
+        <section class="reservas">
+
+            <h2>Histórico de reservas</h2>
+
+            {% if mensagem %}
+                <p class="mensagem sucesso">{{ mensagem }}</p>
+            {% endif %}
+
+            {% if erro %}
+                <p class="mensagem erro">{{ erro }}</p>
+            {% endif %}
+
+            {% if reservas is empty %}
+
+                <div class="vazio">
+                    <p>Você ainda não possui nenhuma reserva.</p>
+                    <a href="{{ base_url }}/livros/consultar">
+                        Explorar livros
+                    </a>
+                </div>
+
+            {% else %}
+
+                <div class="tabela-container">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Livro</th>
+                                <th>Data da solicitação</th>
+                                <th>Status</th>
+                                <th>Local de retirada</th>
+                                <th>Data e horário da retirada</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for reserva in reservas %}
+                                <tr>
+                                    <td>{{ reserva.titulo_livro }}</td>
+
+                                    <td>
+                                        {{ reserva.data_reserva|date("d/m/Y H:i") }}
+                                    </td>
+
+                                    <td>
+                                        <span class="status
+                                            {% if reserva.status == 'PENDENTE' %}status-pendente
+                                            {% elseif reserva.status == 'APROVADA' %}status-aprovada
+                                            {% elseif reserva.status == 'ATIVA' %}status-ativa
+                                            {% elseif reserva.status == 'RECUSADA' %}status-recusada
+                                            {% elseif reserva.status == 'CANCELADA' %}status-cancelada
+                                            {% elseif reserva.status == 'CONCLUIDA' %}status-concluida
+                                            {% endif %}">
+                                            {{ reserva.status }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {% if reserva.status == 'APROVADA' %}
+                                            {{ reserva.local_retirada }}
+                                        {% else %}
+                                            Aguardando aprovação
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if reserva.status == 'APROVADA' and reserva.data_retirada %}
+                                            {{ reserva.data_retirada|date("d/m/Y H:i") }}
+                                        {% else %}
+                                            Não definido
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</body>
+</html>

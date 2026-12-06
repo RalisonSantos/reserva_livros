@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar livros | Biblioteca Digital</title>
+    <link rel="stylesheet" href="{{ base_url }}/css/livros/gerenciar.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <header class="cabecalho">
+            <a href="{{ base_url }}/" class="logo-link">
+                <img
+                    src="{{ base_url }}/assets/image/logo.svg"
+                    alt="Biblioteca Digital"
+                    class="logo"
+                >
+            </a>
+
+            <h1>Biblioteca Digital</h1>
+            <p>Gerenciamento do acervo de livros.</p>
+
+            <nav class="navegacao">
+                <a href="{{ base_url }}/painel">Voltar ao painel</a>
+                <a href="{{ base_url }}/livros/cadastrar">Cadastrar novo livro</a>
+            </nav>
+        </header>
+
+        <section class="livros">
+
+            <h2>Livros cadastrados</h2>
+
+            {% if livros is empty %}
+
+                <div class="vazio">
+                    Nenhum livro cadastrado no momento.
+                </div>
+
+            {% else %}
+
+                <div class="lista-livros">
+
+                    {% for livro in livros %}
+
+                        <article class="card-livro">
+
+                            <div class="capa-livro">
+                                {% if livro.arquivo %}
+                                    <img
+                                        src="{{ base_url }}/{{ livro.arquivo }}"
+                                        alt="Capa do livro {{ livro.titulo }}"
+                                    >
+                                {% else %}
+                                    <div class="sem-capa">
+                                        Sem imagem de capa
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="informacoes-livro">
+
+                                <h3>{{ livro.titulo }}</h3>
+
+                                <p><strong>Autor:</strong> {{ livro.nome_autor }}</p>
+                                <p><strong>Categoria:</strong> {{ livro.nome_categoria }}</p>
+                                <p><strong>ISBN:</strong> {{ livro.isbn ?: 'Não informado' }}</p>
+                                <p><strong>Ano:</strong> {{ livro.ano_publicacao ?: 'Não informado' }}</p>
+
+                                <p class="descricao">
+                                    <strong>Descrição:</strong>
+                                    {{ livro.descricao ?: 'Sem descrição' }}
+                                </p>
+
+                                <div class="dados-cadastro">
+                                    <p><strong>Cadastrado por:</strong> {{ livro.nome_bibliotecario }}</p>
+                                    <p><strong>Data do cadastro:</strong> {{ livro.data_cadastro }}</p>
+                                </div>
+
+                                <div class="acoes">
+
+                                    <a
+                                        href="{{ base_url }}/livros/editar?id={{ livro.id }}"
+                                        class="botao-editar"
+                                    >
+                                        Editar
+                                    </a>
+
+                                    <form
+                                        action="{{ base_url }}/livros/excluir"
+                                        method="POST"
+                                        onsubmit="return confirm('Deseja realmente excluir este livro?');"
+                                    >
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <input type="hidden" name="id" value="{{ livro.id }}">
+
+                                        <button type="submit" class="botao-excluir">
+                                            Excluir
+                                        </button>
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</body>
+</html>

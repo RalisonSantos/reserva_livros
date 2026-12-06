@@ -1,0 +1,179 @@
+@import url("../../main.css");
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 30px 15px;
+  background: #f4f4f8;
+  font-family: var(--quinary-font);
+  color: #333;
+}
+
+.container {
+  width: 100%;
+  max-width: 1350px;
+  margin: auto;
+  padding: 35px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.cabecalho {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.cabecalho h1 {
+  margin: 10px 0;
+  color: #3922b8;
+  font-size: 30px;
+}
+
+.cabecalho p {
+  color: #666;
+}
+
+.voltar {
+  display: inline-block;
+  margin-top: 25px;
+  padding: 10px 16px;
+  color: #3922b8;
+  text-decoration: none;
+  border: 1px solid #3922b8;
+  border-radius: 6px;
+  transition: 0.2s;
+}
+
+.voltar:hover {
+  color: white;
+  background: #3922b8;
+}
+
+.livro-avaliacao {
+  margin-bottom: 25px;
+  padding: 25px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+.livro-avaliacao h2 {
+  margin: 0 0 18px;
+  color: #333;
+  font-size: 22px;
+}
+
+.livro-avaliacao p {
+  margin: 10px 0;
+  color: #555;
+  line-height: 1.5;
+}
+
+.livro-avaliacao form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 550px;
+  margin-top: 15px;
+}
+
+.livro-avaliacao label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #444;
+}
+
+.livro-avaliacao select,
+.livro-avaliacao textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.livro-avaliacao select:focus,
+.livro-avaliacao textarea:focus {
+  outline: none;
+  border-color: #3922b8;
+  box-shadow: 0 0 0 2px rgba(57, 34, 184, 0.1);
+}
+
+.livro-avaliacao textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.livro-avaliacao button {
+  width: 100%;
+  max-width: 220px;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  background: #3922b8;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.livro-avaliacao button:hover {
+  background: #28158c;
+}
+
+.mensagem-sucesso {
+  padding: 15px;
+  margin-bottom: 20px;
+  color: #176b32;
+  background: #e1f5e7;
+  border-radius: 6px;
+}
+
+.mensagem-erro {
+  padding: 15px;
+  margin-bottom: 20px;
+  color: #a00000;
+  background: #ffe5e5;
+  border-radius: 6px;
+}
+
+.sem-livros {
+  padding: 30px;
+  text-align: center;
+  color: #666;
+  background: #f8f7ff;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 15px 10px;
+  }
+
+  .container {
+    padding: 22px 15px;
+  }
+
+  .cabecalho h1 {
+    font-size: 25px;
+  }
+
+  .livro-avaliacao {
+    padding: 18px;
+  }
+
+  .livro-avaliacao h2 {
+    font-size: 19px;
+  }
+
+  .livro-avaliacao button {
+    max-width: 100%;
+  }
+}

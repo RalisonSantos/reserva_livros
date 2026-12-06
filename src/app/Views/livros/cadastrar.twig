@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar livro | Biblioteca Digital</title>
+    <link rel="stylesheet" href="{{ base_url }}/css/livros/cadastrar.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <header class="cabecalho">
+            <a href="{{ base_url }}/" class="logo-link">
+                <img
+                    src="{{ base_url }}/assets/image/logo.svg"
+                    alt="Biblioteca Digital"
+                    class="logo"
+                >
+            </a>
+
+            <h1>Cadastrar livro</h1>
+            <p>Preencha os dados para adicionar um novo livro ao acervo.</p>
+        </header>
+
+        <nav class="navegacao">
+            <a href="{{ base_url }}/livros">Gerenciar livros</a>
+            <a href="{{ base_url }}/painel">Voltar ao painel</a>
+        </nav>
+
+        {% if erro is defined and erro %}
+            <p class="mensagem erro">{{ erro }}</p>
+        {% endif %}
+
+        <form
+            action="{{ base_url }}/livros/cadastrar"
+            method="POST"
+            enctype="multipart/form-data"
+        >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div class="campo">
+                <label for="titulo">Título</label>
+                <input
+                    type="text"
+                    id="titulo"
+                    name="titulo"
+                    maxlength="150"
+                    placeholder="Digite o título do livro"
+                    required
+                >
+            </div>
+
+            <div class="campo">
+                <label for="autor_id">Autor</label>
+                <select id="autor_id" name="autor_id" required>
+                    <option value="">Selecione um autor</option>
+                    {% for autor in autores %}
+                        <option value="{{ autor.id }}">{{ autor.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="categoria_id">Categoria</label>
+                <select id="categoria_id" name="categoria_id" required>
+                    <option value="">Selecione uma categoria</option>
+                    {% for categoria in categorias %}
+                        <option value="{{ categoria.id }}">{{ categoria.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="isbn">ISBN</label>
+                <input
+                    type="text"
+                    id="isbn"
+                    name="isbn"
+                    maxlength="20"
+                    placeholder="Digite o ISBN"
+                >
+            </div>
+
+            <div class="campo">
+                <label for="ano_publicacao">Ano de publicação</label>
+                <input
+                    type="number"
+                    id="ano_publicacao"
+                    name="ano_publicacao"
+                    min="1901"
+                    max="2155"
+                    placeholder="Ex.: 2024"
+                >
+            </div>
+
+            <div class="campo">
+                <label for="descricao">Descrição</label>
+                <textarea
+                    id="descricao"
+                    name="descricao"
+                    rows="5"
+                    placeholder="Descreva o livro"
+                ></textarea>
+            </div>
+
+            <div class="campo">
+                <label for="arquivo">Foto da capa do livro</label>
+                <input
+                    type="file"
+                    id="arquivo"
+                    name="arquivo"
+                    accept="image/jpeg,image/png,image/webp"
+                    required
+                >
+                <small>Formatos aceitos: JPG, PNG e WEBP.</small>
+            </div>
+
+            <button type="submit">Cadastrar livro</button>
+        </form>
+
+    </main>
+
+</body>
+</html>

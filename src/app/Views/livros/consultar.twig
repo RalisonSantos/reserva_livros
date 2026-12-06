@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acervo de Livros | Biblioteca Digital</title>
+
+    <link rel="stylesheet" href="{{ base_url }}/css/livros/consultar.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <header class="cabecalho">
+            <a href="{{ base_url }}/" class="logo-link">
+                <img
+                    src="{{ base_url }}/assets/image/logo.svg"
+                    alt="Biblioteca Digital"
+                    class="logo"
+                >
+            </a>
+
+            <h1>Nosso Acervo</h1>
+            <p>Explore os livros disponíveis em nossa biblioteca.</p>
+
+            <nav class="navegacao">
+                <a href="{{ base_url }}/">Voltar ao início</a>
+                <a href="{{ base_url }}/categorias/consultar">Ver categorias</a>
+            </nav>
+        </header>
+
+        {% for categoria, livros in livrosPorCategoria %}
+
+            <section class="secao-categoria">
+
+                <div class="titulo-categoria">
+                    <h2>{{ categoria }}</h2>
+                </div>
+
+                <div class="lista-livros">
+
+                    {% for livro in livros %}
+
+                        <article class="card-livro">
+
+                            {% if livro.arquivo %}
+                                <img
+                                    src="{{ base_url }}/{{ livro.arquivo }}"
+                                    alt="Capa de {{ livro.titulo }}"
+                                >
+                            {% else %}
+                                <img
+                                    src="{{ base_url }}/assets/image/livro1.svg"
+                                    alt="Livro sem capa cadastrada"
+                                >
+                            {% endif %}
+
+                            <div class="informacoes-livro">
+                                <h3>{{ livro.titulo }}</h3>
+
+                                <p>
+                                    <strong>Autor:</strong>
+                                    {{ livro.nome_autor }}
+                                </p>
+
+                                {% if livro.ano_publicacao %}
+                                    <p>
+                                        <strong>Ano:</strong>
+                                        {{ livro.ano_publicacao }}
+                                    </p>
+                                {% endif %}
+
+                                {% if livro.descricao %}
+                                    <p class="descricao-livro">
+                                        {{ livro.descricao }}
+                                    </p>
+                                {% endif %}
+                            </div>
+
+                            
+                            
+                            <div class="acoes-livro">
+                                {% if usuario_autenticado %}
+
+                                    <form
+                                        action="{{ base_url }}/reservas/solicitar"
+                                        method="POST"
+                                    >
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_reserva_token }}">
+                                        <input type="hidden" name="livro_id" value="{{ livro.id }}">
+
+                                        <button type="submit">
+                                            Solicitar reserva
+                                        </button>
+                                    </form>
+
+                                {% else %}
+
+                                    <a href="{{ base_url }}/usuarios/login">
+                                        Entre como aluno para reservar
+                                    </a>
+
+                                {% endif %}
+                            </div>
+
+
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        {% else %}
+
+            <p class="sem-livros">
+                Nenhum livro cadastrado no momento.
+            </p>
+
+        {% endfor %}
+
+    </main>
+
+</body>
+</html>

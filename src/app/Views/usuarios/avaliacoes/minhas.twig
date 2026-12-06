@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Meus livros para avaliar | Biblioteca Digital</title>
+
+    <link rel="stylesheet" href="{{ base_url }}/css/usuarios/avaliacoes/minhas.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <header class="cabecalho">
+            <h1>Meus livros para avaliar</h1>
+
+            <p class="descricao">
+                Aqui estão os livros que você já retirou na biblioteca.
+            </p>
+
+            <a
+                href="{{ base_url }}/usuarios/painel"
+                class="voltar"
+            >
+                ← Voltar ao painel
+            </a>
+        </header>
+
+        {% if sucesso %}
+            <p class="mensagem-sucesso">
+                {{ sucesso }}
+            </p>
+        {% endif %}
+
+        {% if erro %}
+            <p class="mensagem-erro">
+                {{ erro }}
+            </p>
+        {% endif %}
+
+        {% for livro in livros %}
+
+            <section class="livro-avaliacao">
+
+                <h2>Titulo: {{ livro.titulo_livro }}</h2>
+
+                {% if livro.avaliacao_id %}
+
+                    <p>Você já avaliou este livro.</p>
+
+                    <p>
+                        <strong>Nota:</strong>
+                        {{ livro.nota }} estrelas
+                    </p>
+
+                    {% if livro.comentario %}
+                        <p>
+                            <strong>Seu comentário:</strong>
+                            {{ livro.comentario }}
+                        </p>
+                    {% endif %}
+
+                {% else %}
+
+                    <form
+                        action="{{ base_url }}/usuarios/avaliacoes/cadastrar"
+                        method="POST"
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token }}"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="livro_id"
+                            value="{{ livro.livro_id }}"
+                        >
+
+                        <label for="nota-{{ livro.livro_id }}">
+                            Sua nota:
+                        </label>
+
+                        <select
+                            name="nota"
+                            id="nota-{{ livro.livro_id }}"
+                            required
+                        >
+                            <option value="">Escolha uma nota</option>
+                            <option value="5">5 estrelas</option>
+                            <option value="4">4 estrelas</option>
+                            <option value="3">3 estrelas</option>
+                            <option value="2">2 estrelas</option>
+                            <option value="1">1 estrela</option>
+                        </select>
+
+                        <label for="comentario-{{ livro.livro_id }}">
+                            Comentário (opcional):
+                        </label>
+
+                        <textarea
+                            name="comentario"
+                            id="comentario-{{ livro.livro_id }}"
+                            maxlength="1000"
+                            placeholder="Conte sua experiência com este livro..."
+                        ></textarea>
+
+                        <button type="submit">
+                            Enviar avaliação
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </section>
+
+        {% else %}
+
+            <p class="sem-livros">
+                Você ainda não retirou nenhum livro para avaliar.
+            </p>
+
+        {% endfor %}
+
+    </main>
+
+</body>
+</html>

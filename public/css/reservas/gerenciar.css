@@ -1,0 +1,226 @@
+@import url("../main.css");
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 30px 15px;
+    background: #f4f4f8;
+    font-family: var(--quinary-font);
+    color: #333;
+}
+
+.container {
+    width: 100%;
+    max-width: 1250px;
+    margin: auto;
+    padding: 35px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.cabecalho {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.logo-link {
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.logo {
+    display: block;
+    width: 50px;
+    max-width: 100%;
+}
+
+.cabecalho h1 {
+    margin: 10px 0;
+    color: #3922b8;
+    font-size: 30px;
+}
+
+.cabecalho p {
+    color: #666;
+}
+
+.navegacao {
+    margin-top: 25px;
+}
+
+.navegacao a {
+    display: inline-block;
+    padding: 10px 16px;
+    color: #3922b8;
+    text-decoration: none;
+    border: 1px solid #3922b8;
+    border-radius: 6px;
+    transition: 0.2s;
+}
+
+.navegacao a:hover {
+    color: white;
+    background: #3922b8;
+}
+
+.reservas h2 {
+    margin-bottom: 20px;
+    color: #333;
+    font-size: 22px;
+}
+
+.tabela-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 15px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+th {
+    color: white;
+    background: #3922b8;
+    font-weight: 600;
+}
+
+tbody tr:hover {
+    background: #faf9ff;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: bold;
+    background: #eee;
+}
+
+.status-pendente {
+    color: #805b00;
+    background: #fff2cc;
+}
+
+.status-aprovada {
+    color: #176b32;
+    background: #e1f5e7;
+}
+
+.status-recusada,
+.status-cancelada {
+    color: #a00000;
+    background: #ffe5e5;
+}
+
+.status-concluida {
+    color: #24558a;
+    background: #e3efff;
+}
+
+.acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 210px;
+}
+
+.form-aprovar,
+.form-recusar {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.form-aprovar label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+}
+
+.form-aprovar input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+}
+
+.form-aprovar input:focus {
+    outline: none;
+    border-color: #3922b8;
+    box-shadow: 0 0 0 2px rgba(57, 34, 184, 0.1);
+}
+
+.form-aprovar button,
+.form-recusar button {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.botao-aprovar {
+    background: #248342;
+}
+
+.botao-aprovar:hover {
+    background: #176b32;
+}
+
+.botao-recusar {
+    background: #c03939;
+}
+
+.botao-recusar:hover {
+    background: #a00000;
+}
+
+.processada {
+    display: inline-block;
+    color: #666;
+    font-size: 13px;
+}
+
+.vazio {
+    padding: 30px;
+    text-align: center;
+    color: #666;
+    background: #f8f7ff;
+    border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 15px 10px;
+    }
+
+    .container {
+        padding: 22px 15px;
+    }
+
+    .cabecalho h1 {
+        font-size: 25px;
+    }
+}

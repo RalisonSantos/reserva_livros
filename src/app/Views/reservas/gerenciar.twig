@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Reservas | Biblioteca Digital</title>
+
+    <link rel="stylesheet" href="{{ base_url }}/css/reservas/gerenciar.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <header class="cabecalho">
+            <a href="{{ base_url }}/" class="logo-link">
+                <img
+                    src="{{ base_url }}/assets/image/logo.svg"
+                    alt="Biblioteca Digital"
+                    class="logo"
+                >
+            </a>
+
+            <h1>Gerenciamento de Reservas</h1>
+            <p>Gerencie as solicitações realizadas pelos alunos.</p>
+
+            <nav class="navegacao">
+                <a href="{{ base_url }}/painel">
+                    Voltar ao painel
+                </a>
+            </nav>
+        </header>
+
+        <section class="reservas">
+
+            <h2>Solicitações recebidas</h2>
+
+            {% if reservas is empty %}
+
+                <div class="vazio">
+                    <p>Nenhuma solicitação de reserva encontrada.</p>
+                </div>
+
+            {% else %}
+
+                <div class="tabela-container">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Aluno</th>
+                                <th>Livro</th>
+                                <th>Data da solicitação</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for reserva in reservas %}
+                                <tr>
+                                    <td>{{ reserva.nome_usuario }}</td>
+
+                                    <td>{{ reserva.titulo_livro }}</td>
+
+                                    <td>
+                                        {{ reserva.data_reserva|date("d/m/Y H:i") }}
+                                    </td>
+
+                                    <td>
+                                        <span class="status status-{{ reserva.status|lower }}">
+                                            {{ reserva.status }}
+                                        </span>
+                                    </td>
+
+                                    <td class="coluna-acoes">
+
+                                        {% if reserva.status == 'PENDENTE' %}
+
+                                            <div class="acoes">
+
+                                                <form
+                                                    class="form-aprovar"
+                                                    action="{{ base_url }}/reservas/aprovar"
+                                                    method="POST"
+                                                >
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                    <input type="hidden" name="id" value="{{ reserva.id }}">
+
+                                                    <label>Local de retirada:</label>
+
+                                                    <input
+                                                        type="text"
+                                                        name="local_retirada"
+                                                        placeholder="Ex: Biblioteca do IFTO"
+                                                        required
+                                                    >
+
+                                                    <label>Data e horário da retirada:</label>
+
+                                                    <input
+                                                        type="datetime-local"
+                                                        name="data_retirada"
+                                                        required
+                                                    >
+
+                                                    <button type="submit" class="botao-aprovar">
+                                                        Aprovar reserva
+                                                    </button>
+                                                </form>
+
+                                                <form
+                                                    class="form-recusar"
+                                                    action="{{ base_url }}/reservas/recusar"
+                                                    method="POST"
+                                                >
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                    <input type="hidden" name="id" value="{{ reserva.id }}">
+
+                                                    <button type="submit" class="botao-recusar">
+                                                        Recusar reserva
+                                                    </button>
+                                                </form>
+
+                                                <form
+                                                    class="form-cancelar"
+                                                    action="{{ base_url }}/reservas/cancelar"
+                                                    method="POST"
+                                                    onsubmit="return confirm('Tem certeza que deseja cancelar esta reserva?');"
+                                                >
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                    <input type="hidden" name="id" value="{{ reserva.id }}">
+
+                                                    <button type="submit" class="botao-cancelar">
+                                                        Cancelar reserva
+                                                    </button>
+                                                </form>
+
+                                            </div>
+
+                                        {% elseif reserva.status == 'APROVADA' %}
+
+                                            <form
+                                                class="form-cancelar"
+                                                action="{{ base_url }}/reservas/cancelar"
+                                                method="POST"
+                                                onsubmit="return confirm('Tem certeza que deseja cancelar esta reserva aprovada?');"
+                                            >
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                <input type="hidden" name="id" value="{{ reserva.id }}">
+
+                                                <button type="submit" class="botao-cancelar">
+                                                    Cancelar reserva
+                                                </button>
+                                            </form>
+
+                                        {% else %}
+
+                                            <span class="processada">
+                                                Solicitação já processada.
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,191 @@
+@import url("../main.css");
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 35px 20px;
+    background: #f4f4f8;
+    font-family: var(--quinary-font);
+    color: #333;
+}
+
+.container {
+    width: 100%;
+    max-width: 1150px;
+    margin: auto;
+    padding: 35px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.cabecalho {
+    text-align: center;
+}
+
+.logo-link {
+    display: inline-block;
+    margin-bottom: 15px;
+}
+
+.logo {
+    display: block;
+    width: 55px;
+    max-width: 100%;
+}
+
+h1 {
+    color: #3922b8;
+    margin-bottom: 10px;
+    font-size: 30px;
+}
+
+.cabecalho p {
+    color: #666;
+    margin-bottom: 20px;
+}
+
+.navegacao {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0 35px;
+}
+
+.navegacao a,
+.vazio a {
+    color: #3922b8;
+    text-decoration: none;
+    padding: 11px 17px;
+    border: 1px solid #3922b8;
+    border-radius: 6px;
+    transition: 0.2s;
+}
+
+.navegacao a:hover,
+.vazio a:hover {
+    color: white;
+    background: #3922b8;
+}
+
+.reservas h2 {
+    margin: 0 0 20px;
+    color: #333;
+    font-size: 21px;
+}
+
+.tabela-container {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 8px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+th,
+td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+th {
+    background: #3922b8;
+    color: white;
+    font-weight: 600;
+}
+
+tbody tr:hover {
+    background: #f8f7ff;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+    background: #eee;
+}
+
+.status-pendente {
+    color: #805b00;
+    background: #fff2cc;
+}
+
+.status-aprovada,
+.status-ativa {
+    color: #176b32;
+    background: #e1f5e7;
+}
+
+.status-recusada,
+.status-cancelada {
+    color: #a00000;
+    background: #ffe5e5;
+}
+
+.status-concluida {
+    color: #24558a;
+    background: #e3efff;
+}
+
+.mensagem {
+    padding: 13px 16px;
+    border-radius: 6px;
+    margin-bottom: 18px;
+}
+
+.sucesso {
+    color: #176b32;
+    background: #e8f8ed;
+}
+
+.erro {
+    color: #a00000;
+    background: #ffeaea;
+}
+
+.vazio {
+    padding: 35px 20px;
+    text-align: center;
+    background: #f8f7ff;
+    border-radius: 8px;
+}
+
+.vazio p {
+    margin-bottom: 22px;
+    color: #666;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 15px 10px;
+    }
+
+    .container {
+        padding: 22px 15px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    .navegacao {
+        flex-direction: column;
+    }
+
+    .navegacao a {
+        text-align: center;
+    }
+}

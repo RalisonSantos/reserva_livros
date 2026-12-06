@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorias | Biblioteca Digital</title>
+
+    <link rel="stylesheet" href="{{ base_url }}/css/categorias/consultar.css">
+</head>
+<body>
+
+    <main class="container">
+
+        <header class="cabecalho">
+            <a href="{{ base_url }}/" class="logo-link">
+                <img
+                    src="{{ base_url }}/assets/image/logo.svg"
+                    alt="Biblioteca Digital"
+                    class="logo"
+                >
+            </a>
+
+            <h1>Nossas Categorias</h1>
+            <p>Explore as categorias disponíveis em nossa biblioteca.</p>
+
+            <nav class="navegacao">
+                <a href="{{ base_url }}/">Voltar ao início</a>
+                <a href="{{ base_url }}/livros/consultar">Consultar livros</a>
+            </nav>
+        </header>
+
+        <section class="lista-categorias">
+
+            {% for categoria in categorias %}
+
+                <article class="card-categoria">
+
+                    <h2>{{ categoria.nome }}</h2>
+
+                    {% if categoria.descricao %}
+                        <p>{{ categoria.descricao }}</p>
+                    {% else %}
+                        <p>Confira os livros disponíveis nesta categoria.</p>
+                    {% endif %}
+
+                    <a href="{{ base_url }}/livros/consultar">
+                        Consultar livros
+                    </a>
+
+                </article>
+
+            {% else %}
+
+                <p class="sem-categorias">
+                    Nenhuma categoria cadastrada no momento.
+                </p>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</body>
+</html>
