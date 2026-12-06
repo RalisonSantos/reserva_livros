@@ -62,7 +62,7 @@ class Autor
 
         if ($id <= 0 || $nome === "") {
             throw new \InvalidArgumentException(
-                "Informe um ID válido e o nome do autor."
+                "Não foi possível. Verifique os dados informados."
             );
         }
 

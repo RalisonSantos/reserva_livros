@@ -120,16 +120,69 @@ class Bibliotecario
         return $sql->execute([":nome" => $nome, ":email" => $email, ":id" => $id]);
     }
 
-    public function excluirPropriaConta($id, $senhaAtual)
-    {
-        $dados = $this->buscarPorId($id);
-        if (!$dados || !password_verify($senhaAtual, $dados["senha"])) {
-            return false;
-        }
 
-        $sql = $this->conexao->prepare("DELETE FROM bibliotecarios WHERE id = :id");
-        $sql->execute([":id" => $id]);
-        return true;
+    public function excluirPropriaConta($id, $senhaAtual): bool
+    {
+        $this->conexao->beginTransaction();
+
+        try {
+            // Busca os dados do bibliotecário
+            $sql = $this->conexao->prepare(
+                "SELECT id, senha FROM bibliotecarios
+                 WHERE id = :id FOR UPDATE"
+            );
+
+            $sql->execute([":id" => $id]);
+            $dados = $sql->fetch(PDO::FETCH_ASSOC);
+
+            if (!$dados || !password_verify($senhaAtual, $dados["senha"])) {
+                throw new \InvalidArgumentException("Senha incorreta.");
+            }
+
+            // Verifica se é o último bibliotecário
+            $sql = $this->conexao->query(
+                "SELECT COUNT(*) FROM bibliotecarios"
+            );
+
+            if ((int) $sql->fetchColumn() <= 1) {
+                throw new \RuntimeException(
+                    "Não é possível excluir a conta do último bibliotecário."
+                );
+            }
+
+            // Verifica se possui livros cadastrados
+            $sql = $this->conexao->prepare(
+                "SELECT COUNT(*) FROM livros
+                 WHERE bibliotecario_id = :id"
+            );
+
+            $sql->execute([":id" => $id]);
+
+            if ((int) $sql->fetchColumn() > 0) {
+                throw new \RuntimeException(
+                    "Não é possível excluir sua conta porque existem livros cadastrados por você."
+                );
+            }
+
+            // Exclui a conta
+            $sql = $this->conexao->prepare(
+                "DELETE FROM bibliotecarios WHERE id = :id"
+            );
+
+            $sql->execute([":id" => $id]);
+
+            $this->conexao->commit();
+
+            return $sql->rowCount() === 1;
+
+        } catch (\Throwable $erro) {
+            if ($this->conexao->inTransaction()) {
+                $this->conexao->rollBack();
+            }
+
+            throw $erro;
+        }
     }
+
 }
 ?>

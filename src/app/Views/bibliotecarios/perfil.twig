@@ -78,6 +78,49 @@
 
         </form>
 
+
+        <section class="excluir-conta">
+
+            <h2>Excluir minha conta</h2>
+
+            <p>
+                Essa ação é permanente. Não será possível excluir
+                sua conta se você possuir livros cadastrados ou
+                se for o último bibliotecário do sistema.
+            </p>
+
+            <form
+                action="{{ base_url }}/bibliotecarios/excluir-conta"
+                method="POST"
+                onsubmit="return confirm('Tem certeza de que deseja excluir sua conta? Essa ação não poderá ser desfeita.');"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token }}"
+                >
+
+                <div class="campo">
+                    <label for="senha_atual">Digite sua senha atual</label>
+
+                    <input
+                        type="password"
+                        id="senha_atual"
+                        name="senha_atual"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="botao-excluir">
+                    Excluir minha conta
+                </button>
+
+            </form>
+
+        </section>
+
+
     </main>
 
 </body>

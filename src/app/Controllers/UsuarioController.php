@@ -281,5 +281,79 @@ class UsuarioController
         }
     }
 
+
+    public function excluirConta(): void
+    {
+        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+            http_response_code(405);
+            exit("Método não permitido.");
+        }
+
+        $token = $_POST["csrf_token"] ?? "";
+
+        if (
+            empty($_SESSION["csrf_usuario_token"]) ||
+            !hash_equals($_SESSION["csrf_usuario_token"], $token)
+        ) {
+            http_response_code(403);
+            exit("Token de segurança inválido.");
+        }
+
+        $id = (int) $_SESSION["usuario_id"];
+        $senha = $_POST["senha_atual"] ?? "";
+
+        try {
+            $excluido = $this->usuario->excluirPropriaConta(
+                $id,
+                $senha
+            );
+
+            if (!$excluido) {
+                throw new \RuntimeException(
+                    "Não foi possível excluir sua conta."
+                );
+            }
+
+            $_SESSION = [];
+
+            if (ini_get("session.use_cookies")) {
+                $params = session_get_cookie_params();
+
+                setcookie(
+                    session_name(),
+                    "",
+                    time() - 42000,
+                    $params["path"],
+                    $params["domain"],
+                    $params["secure"],
+                    $params["httponly"]
+                );
+            }
+
+            session_destroy();
+
+            header("Location: " . BASE_URL . "/usuarios/login?excluida=1");
+            exit;
+
+        } catch (PDOException $erro) {
+            error_log($erro->getMessage());
+            http_response_code(500);
+            exit("Não foi possível excluir sua conta.");
+
+        } catch (\InvalidArgumentException | \RuntimeException $erro) {
+            global $twig;
+
+            $usuario = $this->usuario->buscarPorId($id);
+
+            echo $twig->render("usuarios/perfil.twig", [
+                "usuario" => $usuario,
+                "csrf_token" => $_SESSION["csrf_usuario_token"],
+                "erro" => $erro->getMessage(),
+                "mensagem" => null
+            ]);
+        }
+    }
+
+
 }
 ?>

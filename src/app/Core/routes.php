@@ -88,6 +88,12 @@ $router->post("/bibliotecarios/perfil", function () use ($bibliotecarioControlle
     Auth::verificar();
     $bibliotecarioController->atualizarPerfil();
 });
+
+$router->post("/bibliotecarios/excluir-conta", function () use ($bibliotecarioController) {
+    Auth::verificar();
+    $bibliotecarioController->excluirConta();
+});
+
 // Painel
 $router->get("/painel", function () use ($painelController) {
     Auth::verificar();
@@ -235,6 +241,11 @@ $router->post("/usuarios/perfil", function () use ($usuarioController) {
     $usuarioController->atualizarPerfil();
 });
 
+$router->post("/usuarios/excluir-conta", function () use ($usuarioController) {
+    AuthUsuario::verificar();
+    $usuarioController->excluirConta();
+});
+
 
 // Reservas dos alunos
 
@@ -297,6 +308,11 @@ $router->get("/usuarios/avaliacoes/minhas", function () use ($avaliacaoControlle
 $router->post("/usuarios/avaliacoes/cadastrar", function () use ($avaliacaoController) {
     AuthUsuario::verificar();
     $avaliacaoController->cadastrar();
+});
+
+$router->post("/usuarios/avaliacoes/excluir", function () use ($avaliacaoController) {
+    AuthUsuario::verificar();
+    $avaliacaoController->excluir();
 });
 return $router;
 ?>

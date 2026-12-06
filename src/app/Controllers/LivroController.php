@@ -151,6 +151,7 @@ class LivroController
         );
     }
 
+
     public function cadastrar(): void
     {
         global $twig;
@@ -165,11 +166,13 @@ class LivroController
         $isbn = trim($_POST["isbn"] ?? "");
         $ano = trim($_POST["ano_publicacao"] ?? "");
         $descricao = trim($_POST["descricao"] ?? "");
-        $arquivo = $this->salvarArquivo($_FILES["arquivo"] ?? null);
 
         $anoPublicacao = $ano !== "" ? (int) $ano : null;
 
         try {
+            // Valida e salva a imagem
+            $arquivo = $this->salvarArquivo($_FILES["arquivo"] ?? null);
+
             $this->livro->cadastrar(
                 $titulo,
                 $autorId,
@@ -178,13 +181,14 @@ class LivroController
                 $isbn !== "" ? $isbn : null,
                 $anoPublicacao,
                 $descricao !== "" ? $descricao : null,
-                $arquivo !== "" ? $arquivo : null
+                $arquivo
             );
 
             header("Location: " . BASE_URL . "/livros");
             exit;
 
         } catch (\InvalidArgumentException $erro) {
+
             $this->gerarToken();
 
             echo $twig->render("livros/cadastrar.twig", array_merge(
@@ -193,6 +197,7 @@ class LivroController
             ));
         }
     }
+
 
     public function formularioEdicao(): void
     {

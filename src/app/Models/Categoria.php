@@ -62,7 +62,7 @@ class Categoria
 
         if ($id <= 0 || $nome === "") {
             throw new \InvalidArgumentException(
-                "Informe um ID válido e o nome da categoria."
+                "Não foi possível. Verifique os dados informados."
             );
         }
 

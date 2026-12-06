@@ -108,5 +108,20 @@ class Avaliacao
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+    public function excluir(int $avaliacaoId, int $usuarioId): bool
+    {
+        $sql = $this->conexao->prepare(
+            "DELETE FROM avaliacoes
+             WHERE id = :id
+             AND usuario_id = :usuario_id"
+        );
+
+        $sql->execute([
+            ":id" => $avaliacaoId,
+            ":usuario_id" => $usuarioId
+        ]);
+
+        return $sql->rowCount() > 0;
+    }
 }
 ?>

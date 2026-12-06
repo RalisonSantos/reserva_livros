@@ -15,7 +15,6 @@ export class Slide {
   onStart(event) {
     let moveType;
     if (event.type === "mousedown") {
-      event.preventDefault();
       this.dist.startX = event.clientX;
       moveType = "mousemove";
     } else {

@@ -285,6 +285,80 @@ class BibliotecarioController
         }
     }
 
+
+    public function excluirConta(): void
+    {
+        global $twig;
+
+        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+            http_response_code(405);
+            exit("Método não permitido.");
+        }
+
+        $token = $_POST["csrf_token"] ?? "";
+
+        if (
+            empty($_SESSION["csrf_token"]) ||
+            !hash_equals($_SESSION["csrf_token"], $token)
+        ) {
+            http_response_code(403);
+            exit("Token de segurança inválido.");
+        }
+
+        $id = $_SESSION["bibliotecario_id"];
+        $senha = $_POST["senha_atual"] ?? "";
+
+        try {
+            $excluido = $this->bibliotecario->excluirPropriaConta(
+                $id,
+                $senha
+            );
+
+            if (!$excluido) {
+                throw new \RuntimeException(
+                    "Não foi possível excluir sua conta."
+                );
+            }
+
+            $_SESSION = [];
+
+            if (ini_get("session.use_cookies")) {
+                $params = session_get_cookie_params();
+
+                setcookie(
+                    session_name(),
+                    "",
+                    time() - 42000,
+                    $params["path"],
+                    $params["domain"],
+                    $params["secure"],
+                    $params["httponly"]
+                );
+            }
+
+            session_destroy();
+
+            header("Location: " . BASE_URL . "/bibliotecarios/login?excluida=1");
+            exit;
+
+        } catch (\PDOException $erro) {
+            error_log($erro->getMessage());
+
+            http_response_code(500);
+            exit("Não foi possível excluir sua conta.");
+
+        } catch (\InvalidArgumentException | \RuntimeException $erro) {
+            $dados = $this->bibliotecario->buscarPorId($id);
+
+            echo $twig->render("bibliotecarios/perfil.twig", [
+                "bibliotecario" => $dados,
+                "csrf_token" => $_SESSION["csrf_token"],
+                "mensagem" => null,
+                "erro" => $erro->getMessage()
+            ]);
+        }
+    }
+
     public function logout(): void
     {
         $_SESSION = [];

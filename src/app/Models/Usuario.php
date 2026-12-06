@@ -151,5 +151,95 @@ class Usuario
         ]);
     }
 
+
+    /**
+     * Verifica se o usuário possui registros vinculados.
+     */
+    public function verificarVinculos(int $id): array
+    {
+        $tabelas = [
+            "reservas",
+            "emprestimos",
+            "avaliacoes"
+        ];
+
+        $vinculos = [];
+
+        foreach ($tabelas as $tabela) {
+            $sql = $this->conexao->prepare(
+                "SELECT COUNT(*) FROM {$tabela} WHERE usuario_id = :id"
+            );
+
+            $sql->execute([":id" => $id]);
+
+            $quantidade = (int) $sql->fetchColumn();
+
+            if ($quantidade > 0) {
+                $vinculos[$tabela] = $quantidade;
+            }
+        }
+
+        return $vinculos;
+    }
+
+    /**
+     * Exclui a própria conta após validar a senha
+     * e verificar se existem registros vinculados.
+     */
+    public function excluirPropriaConta(
+        int $id,
+        string $senha
+    ): bool {
+
+        if (trim($senha) === "") {
+            throw new \InvalidArgumentException(
+                "Informe sua senha para confirmar a exclusão."
+            );
+        }
+
+        $sql = $this->conexao->prepare(
+            "SELECT senha FROM usuarios WHERE id = :id LIMIT 1"
+        );
+
+        $sql->execute([":id" => $id]);
+
+        $usuario = $sql->fetch(PDO::FETCH_ASSOC);
+
+        if (!$usuario || !password_verify($senha, $usuario["senha"])) {
+            throw new \InvalidArgumentException(
+                "Senha incorreta."
+            );
+        }
+
+        $vinculos = $this->verificarVinculos($id);
+
+        if (!empty($vinculos)) {
+            $mensagens = [
+                "reservas" => "reservas",
+                "emprestimos" => "empréstimos",
+                "avaliacoes" => "avaliações"
+            ];
+
+            $nomes = [];
+
+            foreach ($vinculos as $tabela => $quantidade) {
+                $nomes[] = $quantidade . " " . $mensagens[$tabela];
+            }
+
+            throw new \RuntimeException(
+                "Não é possível excluir sua conta. Existem registros vinculados: "
+                . implode(", ", $nomes) . "."
+            );
+        }
+
+        $sql = $this->conexao->prepare(
+            "DELETE FROM usuarios WHERE id = :id"
+        );
+
+        return $sql->execute([":id" => $id])
+            && $sql->rowCount() === 1;
+    }
+
+
 }
 ?>

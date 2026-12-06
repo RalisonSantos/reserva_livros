@@ -97,5 +97,67 @@ class AvaliacaoController
         header("Location: " . BASE_URL . "/usuarios/avaliacoes/minhas");
         exit;
     }
+
+    // Excluir avaliação do próprio aluno
+    public function excluir(): void
+    {
+        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+            http_response_code(405);
+            exit("Método não permitido.");
+        }
+
+        $token = $_POST["csrf_token"] ?? "";
+
+        if (
+            empty($_SESSION["csrf_usuario_token"]) ||
+            !hash_equals($_SESSION["csrf_usuario_token"], $token)
+        ) {
+            http_response_code(403);
+            exit("Token de segurança inválido.");
+        }
+
+        $usuarioId = (int) $_SESSION["usuario_id"];
+        $avaliacaoId = (int) ($_POST["avaliacao_id"] ?? 0);
+
+        try {
+            if ($avaliacaoId <= 0) {
+                throw new \InvalidArgumentException(
+                    "Avaliação inválida."
+                );
+            }
+
+            $excluida = $this->avaliacao->excluir(
+                $avaliacaoId,
+                $usuarioId
+            );
+
+            if (!$excluida) {
+                throw new \RuntimeException(
+                    "Não foi possível excluir essa avaliação."
+                );
+            }
+
+            $_SESSION["sucesso_avaliacao"] =
+                "Avaliação excluída com sucesso!";
+
+        } catch (\PDOException $e) {
+            error_log($e->getMessage());
+
+            $_SESSION["erro_avaliacao"] =
+                "Ocorreu um erro ao excluir a avaliação.";
+
+        } catch (\InvalidArgumentException | \RuntimeException $e) {
+            $_SESSION["erro_avaliacao"] = $e->getMessage();
+
+        } catch (\Throwable $e) {
+            error_log($e->getMessage());
+
+            $_SESSION["erro_avaliacao"] =
+                "Ocorreu um erro ao excluir a avaliação.";
+        }
+
+        header("Location: " . BASE_URL . "/usuarios/avaliacoes/minhas");
+        exit;
+    }
 }
 ?>
