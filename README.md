@@ -1,7 +1,9 @@
 # reserva_livros
-Alunos: Ralison Ruan, Matheus Moura e Henrique Fonseca
 
-Proposta:
+**Alunos:** Ralison Ruan, Matheus Moura e Henrique Fonseca
+
+## Proposta
+
 O Sistema de Biblioteca Online do IFTO tem como proposta facilitar o acesso dos alunos e servidores aos recursos da biblioteca de forma digital. O sistema permite consultar livros, verificar disponibilidade, realizar reservas e acompanhar empréstimos e devoluções, tornando o processo mais rápido, organizado e acessível.
 
 ## Tecnologias utilizadas
@@ -26,6 +28,7 @@ O sistema utiliza o padrão arquitetural MVC (Model-View-Controller), organizand
 
 ## Requisitos para execução
 
+- Windows.
 - PHP 8.2 ou superior.
 - MySQL.
 - Apache.
@@ -34,25 +37,128 @@ O sistema utiliza o padrão arquitetural MVC (Model-View-Controller), organizand
 
 ## Instalação
 
-1. Abra o terminal dentro da pasta `htdocs` do XAMPP e clone o repositório:
+### 1. Baixar o projeto
 
-   ```bash
-   git clone https://github.com/RalisonSantos/reserva_livros
-   ```
+Abra o terminal dentro da pasta `htdocs` do XAMPP e clone o repositório:
 
-2. Coloque o projeto na pasta `htdocs` do XAMPP.
+```bash
+git clone https://github.com/RalisonSantos/reserva_livros
+```
 
-3. Entre na pasta do projeto pelo terminal:
+### 2. Instalar o XAMPP
 
-   ```bash
-   cd reserva_livros
-   ```
+Caso ainda não tenha o XAMPP instalado, baixe pelo site oficial:
 
-4. Instale as dependências:
+https://www.apachefriends.org/pt_br/index.html
 
-   ```bash
-   composer install
-   ```
+Instale o programa e mantenha o caminho padrão:
+
+`C:\xampp`
+
+### 3. Baixar e instalar o Composer
+
+Acesse o site oficial do Composer:
+
+https://getcomposer.org/download/
+
+Na seção Windows, baixe o instalador `Composer-Setup.exe`.
+
+Depois:
+
+1. Execute o instalador.
+2. Quando solicitado o caminho do PHP, selecione:
+
+   `C:\xampp\php\php.exe`
+
+3. Continue a instalação até finalizar.
+4. Feche e abra novamente o terminal.
+5. Verifique se o Composer foi instalado corretamente:
+
+```powershell
+composer --version
+```
+
+Se aparecer a versão do Composer, a instalação foi concluída.
+
+### 4. Entrar na pasta do projeto
+
+No terminal, acesse a pasta do projeto:
+
+```powershell
+cd C:\xampp\htdocs\reserva_livros
+```
+
+### 5. Habilitar ZIP e instalar as dependências
+
+Abra o PowerShell como administrador e execute o bloco abaixo dentro da pasta principal do projeto, onde está localizado o arquivo `composer.json`.
+
+O comando habilita a extensão ZIP no PHP do XAMPP e instala automaticamente as dependências do projeto.
+
+```powershell
+$php = "C:\xampp\php"
+$ini = "$php\php.ini"
+
+if (!(Test-Path $ini)) {
+    Write-Host "ERRO: php.ini não encontrado." -ForegroundColor Red
+    exit
+}
+
+Copy-Item $ini "$ini.backup" -Force
+
+$conteudo = [System.IO.File]::ReadAllText($ini)
+
+if ($conteudo -match '(?m)^\s*;+\s*extension\s*=\s*zip\s*$') {
+    $conteudo = [regex]::Replace(
+        $conteudo,
+        '(?m)^\s*;+\s*extension\s*=\s*zip\s*$',
+        'extension=zip'
+    )
+}
+elseif ($conteudo -notmatch '(?m)^\s*extension\s*=\s*zip\s*$') {
+    $conteudo += "`r`nextension=zip`r`n"
+}
+
+[System.IO.File]::WriteAllText(
+    $ini,
+    $conteudo,
+    [System.Text.UTF8Encoding]::new($false)
+)
+
+$env:Path = "$php;$env:Path"
+
+Write-Host "`nVerificando PHP e extensão ZIP..."
+
+$modulos = & "$php\php.exe" -m
+
+if ($LASTEXITCODE -ne 0 -or $modulos -notcontains "zip") {
+    Write-Host "ERRO: não foi possível habilitar a extensão ZIP." -ForegroundColor Red
+    Write-Host "Verifique se php_zip.dll existe em C:\xampp\php\ext."
+    exit
+}
+
+if (!(Get-Command composer -ErrorAction SilentlyContinue)) {
+    Write-Host "ERRO: Composer não encontrado. Instale o Composer primeiro." -ForegroundColor Red
+    exit
+}
+
+if (!(Test-Path "composer.json")) {
+    Write-Host "ERRO: execute o comando na pasta principal do projeto." -ForegroundColor Red
+    exit
+}
+
+Write-Host "`nInstalando dependências do projeto..."
+
+composer install
+
+if ($LASTEXITCODE -eq 0) {
+    Write-Host "`nDependências instaladas com sucesso!" -ForegroundColor Green
+}
+else {
+    Write-Host "`nERRO durante a instalação das dependências." -ForegroundColor Red
+}
+```
+
+**Observação:** o comando cria uma cópia de segurança do `php.ini` antes de modificá-lo. Se o arquivo `php_zip.dll` não existir ou houver algum problema na configuração do PHP, será necessário corrigir a instalação.
 
 ## Configuração do banco de dados
 
@@ -66,13 +172,13 @@ O sistema utiliza o padrão arquitetural MVC (Model-View-Controller), organizand
 5. Após cadastrar o bibliotecário, importe o arquivo `dados_iniciais.sql`, localizado na mesma pasta, para inserir os dados iniciais de autores, categorias e livros.
 6. Confira as configurações de conexão com o banco de dados no arquivo `config/conexao.php`.
 
-Configuração padrão utilizada:
+### Configuração padrão utilizada
 
-- Host: `127.0.0.1`
-- Porta: `3306`
-- Banco: `biblioteca_digital`
-- Usuário: `root`
-- Senha: vazia
+- **Host:** `127.0.0.1`
+- **Porta:** `3306`
+- **Banco:** `biblioteca_digital`
+- **Usuário:** `root`
+- **Senha:** vazia
 
 Caso sua instalação do MySQL utilize outras configurações, atualize os dados no arquivo `config/conexao.php`.
 
@@ -102,4 +208,3 @@ Os scripts SQL para criação e população do banco de dados estão disponívei
 ## Projeto acadêmico
 
 Desenvolvido para a disciplina de desenvolvimento web do curso de Análise e Desenvolvimento de Sistemas.
-
