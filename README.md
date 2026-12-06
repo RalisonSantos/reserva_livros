@@ -1,6 +1,6 @@
 # reserva_livros
 
-**Alunos:** Ralison Ruan, Matheus Moura e Henrique Fonseca
+**Alunos:** Ralison Ruan, Matheus Moura e Henrique Fonseca.
 
 ## Proposta
 
@@ -39,11 +39,28 @@ O sistema utiliza o padrão arquitetural MVC (Model-View-Controller), organizand
 
 ### 1. Baixar o projeto
 
-Abra o terminal dentro da pasta `htdocs` do XAMPP e clone o repositório:
+Recomendamos baixar o arquivo ZIP disponibilizado na seção Releases do GitHub.
+
+**[Baixar Biblioteca Digital – versão 1.0.0](https://github.com/RalisonSantos/reserva_livros/releases/tag/v1.0.0)**
+
+Após acessar a página:
+
+1. Localize a seção **Assets**.
+2. Baixe o arquivo `reserva_livros.zip`.
+3. Extraia o arquivo.
+4. Coloque a pasta `reserva_livros` diretamente em `C:\xampp\htdocs\`.
+
+**Atenção:** recomendamos utilizar o ZIP disponibilizado na Release. O botão `Code → Download ZIP` gera uma pasta com o sufixo da branch, como `reserva_livros-main`. Nesse caso, será necessário renomeá-la para `reserva_livros` antes da instalação.
+
+#### Alternativa: baixar utilizando Git
+
+Caso prefira clonar o repositório, abra o terminal dentro da pasta `htdocs` do XAMPP e execute:
 
 ```bash
 git clone https://github.com/RalisonSantos/reserva_livros
 ```
+
+O Git criará automaticamente a pasta `reserva_livros`.
 
 ### 2. Instalar o XAMPP
 
@@ -207,4 +224,4 @@ Os scripts SQL para criação e população do banco de dados estão disponívei
 
 ## Projeto acadêmico
 
-Desenvolvido para a disciplina de desenvolvimento web do curso de Análise e Desenvolvimento de Sistemas.
+Desenvolvido para a disciplina de Desenvolvimento Web do curso de Análise e Desenvolvimento de Sistemas.
