@@ -71,6 +71,7 @@
                         <tbody>
                             {% for reserva in reservas %}
                                 <tr>
+
                                     <td>{{ reserva.titulo_livro }}</td>
 
                                     <td>
@@ -91,20 +92,23 @@
                                     </td>
 
                                     <td>
-                                        {% if reserva.status == 'APROVADA' %}
+                                        {% if reserva.local_retirada is not empty %}
                                             {{ reserva.local_retirada }}
-                                        {% else %}
+                                        {% elseif reserva.status == 'PENDENTE' %}
                                             Aguardando aprovação
+                                        {% else %}
+                                            Não definido
                                         {% endif %}
                                     </td>
 
                                     <td>
-                                        {% if reserva.status == 'APROVADA' and reserva.data_retirada %}
+                                        {% if reserva.data_retirada is not empty %}
                                             {{ reserva.data_retirada|date("d/m/Y H:i") }}
                                         {% else %}
                                             Não definido
                                         {% endif %}
                                     </td>
+
                                 </tr>
                             {% endfor %}
                         </tbody>
