@@ -1,9 +1,8 @@
 -- =========================================================
 -- Biblioteca Digital
--- Arquivo: 02_dados_iniciais.sql
 -- Insere autores, categorias e livros de demonstracao.
 -- Pode ser executado novamente sem duplicar esses registros.
--- Execute depois de cadastrar pelo menos um bibliotecario.
+-- Execute depois de cadastrar pelo menos um bibliotecario ativo.
 -- =========================================================
 
 USE biblioteca_digital;
@@ -66,7 +65,7 @@ WHERE NOT EXISTS (
 -- ---------------------------------------------------------
 -- Livros iniciais
 -- Os IDs sao obtidos pelos nomes, sem presumir IDs fixos.
--- O bibliotecario_id usa o primeiro bibliotecario cadastrado.
+-- O bibliotecario_id usa o primeiro bibliotecario ATIVO.
 -- ---------------------------------------------------------
 
 -- Dom Casmurro
@@ -78,14 +77,14 @@ SELECT
     'Dom Casmurro',
     a.id,
     c.id,
-    (SELECT MIN(id) FROM bibliotecarios),
+    (SELECT MIN(id) FROM bibliotecarios WHERE ativo = 1),
     1899,
     'Romance de Machado de Assis que narra a historia de Bentinho e Capitu.'
 FROM autores a
 CROSS JOIN categorias c
 WHERE a.nome = 'Machado de Assis'
   AND c.nome = 'Romance'
-  AND EXISTS (SELECT 1 FROM bibliotecarios)
+  AND EXISTS (SELECT 1 FROM bibliotecarios WHERE ativo = 1)
   AND NOT EXISTS (
       SELECT 1 FROM livros WHERE titulo = 'Dom Casmurro'
   );
@@ -99,14 +98,14 @@ SELECT
     'O Guarani',
     a.id,
     c.id,
-    (SELECT MIN(id) FROM bibliotecarios),
+    (SELECT MIN(id) FROM bibliotecarios WHERE ativo = 1),
     1857,
     'Romance de José de Alencar, obra representativa do romantismo brasileiro.'
 FROM autores a
 CROSS JOIN categorias c
 WHERE a.nome = 'José de Alencar'
   AND c.nome = 'Romance'
-  AND EXISTS (SELECT 1 FROM bibliotecarios)
+  AND EXISTS (SELECT 1 FROM bibliotecarios WHERE ativo = 1)
   AND NOT EXISTS (
       SELECT 1 FROM livros WHERE titulo = 'O Guarani'
   );
@@ -120,14 +119,14 @@ SELECT
     'A Hora da Estrela',
     a.id,
     c.id,
-    (SELECT MIN(id) FROM bibliotecarios),
+    (SELECT MIN(id) FROM bibliotecarios WHERE ativo = 1),
     1977,
     'Romance de Clarice Lispector que acompanha a historia de Macabéa.'
 FROM autores a
 CROSS JOIN categorias c
 WHERE a.nome = 'Clarice Lispector'
   AND c.nome = 'Romance'
-  AND EXISTS (SELECT 1 FROM bibliotecarios)
+  AND EXISTS (SELECT 1 FROM bibliotecarios WHERE ativo = 1)
   AND NOT EXISTS (
       SELECT 1 FROM livros WHERE titulo = 'A Hora da Estrela'
   );

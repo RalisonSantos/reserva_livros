@@ -44,9 +44,9 @@ class Usuario
     {
         $sql = $this->conexao->prepare(
             "SELECT id, nome, email, senha
-             FROM usuarios
-             WHERE email = :email
-             LIMIT 1"
+            FROM usuarios
+            WHERE email = :email AND ativo = 1
+            LIMIT 1"
         );
 
         $sql->execute([
@@ -186,15 +186,10 @@ class Usuario
      * Exclui a própria conta após validar a senha
      * e verificar se existem registros vinculados.
      */
-    public function excluirPropriaConta(
-        int $id,
-        string $senha
-    ): bool {
-
+    public function excluirPropriaConta(int $id, string $senha): bool
+    {
         if (trim($senha) === "") {
-            throw new \InvalidArgumentException(
-                "Informe sua senha para confirmar a exclusão."
-            );
+            throw new \InvalidArgumentException("Informe sua senha.");
         }
 
         $sql = $this->conexao->prepare(
@@ -202,42 +197,19 @@ class Usuario
         );
 
         $sql->execute([":id" => $id]);
-
         $usuario = $sql->fetch(PDO::FETCH_ASSOC);
 
         if (!$usuario || !password_verify($senha, $usuario["senha"])) {
-            throw new \InvalidArgumentException(
-                "Senha incorreta."
-            );
-        }
-
-        $vinculos = $this->verificarVinculos($id);
-
-        if (!empty($vinculos)) {
-            $mensagens = [
-                "reservas" => "reservas",
-                "emprestimos" => "empréstimos",
-                "avaliacoes" => "avaliações"
-            ];
-
-            $nomes = [];
-
-            foreach ($vinculos as $tabela => $quantidade) {
-                $nomes[] = $quantidade . " " . $mensagens[$tabela];
-            }
-
-            throw new \RuntimeException(
-                "Não é possível excluir sua conta. Existem registros vinculados: "
-                . implode(", ", $nomes) . "."
-            );
+            throw new \InvalidArgumentException("Senha incorreta.");
         }
 
         $sql = $this->conexao->prepare(
-            "DELETE FROM usuarios WHERE id = :id"
+            "UPDATE usuarios SET ativo = 0 WHERE id = :id"
         );
 
-        return $sql->execute([":id" => $id])
-            && $sql->rowCount() === 1;
+        $sql->execute([":id" => $id]);
+
+        return $sql->rowCount() === 1;
     }
 
 

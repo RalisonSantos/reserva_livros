@@ -27,12 +27,22 @@
             Entre com sua conta administrativa
         </p>
 
-        {% if erro %}
-            <p class="erro">{{ erro }}</p>
+        {% if mensagem is defined and mensagem %}
+            <p class="sucesso">{{ mensagem }}</p>
         {% endif %}
 
         <form method="POST">
+            {% if erro %}
+                <div class="mensagem-erro">
+                    {{ erro }}
+                </div>
+            {% endif %}
 
+            {% if mensagem %}
+                <div class="mensagem-sucesso">
+                    {{ mensagem }}
+                </div>
+            {% endif %}
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
             <label for="email">E-mail</label>

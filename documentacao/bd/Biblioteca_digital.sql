@@ -1,6 +1,5 @@
 -- =========================================================
 -- Biblioteca Digital
--- Arquivo: 01_criacao.sql
 -- Cria a estrutura atual do banco de dados.
 -- Execute somente em um banco novo/vazio.
 -- =========================================================
@@ -14,23 +13,27 @@ USE biblioteca_digital;
 -- ---------------------------------------------------------
 -- Bibliotecarios
 -- O primeiro bibliotecario sera cadastrado pelo proprio sistema.
+-- ativo = 1: conta ativa | ativo = 0: conta desativada
 -- ---------------------------------------------------------
 CREATE TABLE bibliotecarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     senha VARCHAR(255) NOT NULL,
+    ativo TINYINT(1) NOT NULL DEFAULT 1,
     data_cadastro DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------
 -- Usuarios/alunos
+-- ativo = 1: conta ativa | ativo = 0: conta desativada
 -- ---------------------------------------------------------
 CREATE TABLE usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     senha VARCHAR(255) NOT NULL,
+    ativo TINYINT(1) NOT NULL DEFAULT 1,
     data_cadastro DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 

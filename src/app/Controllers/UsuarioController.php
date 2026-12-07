@@ -79,11 +79,10 @@ class UsuarioController
 
             global $twig;
 
-            echo $twig->render("usuarios/cadastrar.twig", [
-                "csrf_token" => $_SESSION["csrf_usuario_token"],
-                "mensagem" => "Cadastro realizado com sucesso! Faça seu login.",
-                "erro" => null
-            ]);
+            $_SESSION["flash_success"] = "Cadastro realizado com sucesso! Faça seu login.";
+
+            header("Location: " . BASE_URL . "/usuarios/login");
+            exit;
 
         } catch (PDOException $erro) {
             if ($erro->getCode() === "23000") {
@@ -119,9 +118,13 @@ class UsuarioController
             $_SESSION["csrf_usuario_token"] = bin2hex(random_bytes(32));
         }
 
+        $mensagem = $_SESSION["flash_success"] ?? null;
+        unset($_SESSION["flash_success"]);
+
         echo $twig->render("usuarios/login.twig", [
             "csrf_token" => $_SESSION["csrf_usuario_token"],
-            "erro" => null
+            "erro" => "E-mail ou senha incorretos.",
+            "mensagem" => null
         ]);
     }
 
@@ -214,13 +217,14 @@ class UsuarioController
             $_SESSION["csrf_usuario_token"] = bin2hex(random_bytes(32));
         }
 
+        $mensagem = $_SESSION["flash_success"] ?? null;
+        unset($_SESSION["flash_success"]);
+
         echo $twig->render("usuarios/perfil.twig", [
             "usuario" => $usuario,
             "csrf_token" => $_SESSION["csrf_usuario_token"],
             "erro" => null,
-            "mensagem" => isset($_GET["sucesso"])
-                ? "Dados atualizados com sucesso."
-                : null
+            "mensagem" => $mensagem
         ]);
     }
 
@@ -258,7 +262,9 @@ class UsuarioController
 
             $_SESSION["csrf_usuario_token"] = bin2hex(random_bytes(32));
 
-            header("Location: " . BASE_URL . "/usuarios/perfil?sucesso=1");
+            $_SESSION["flash_success"] = "Dados atualizados com sucesso!";
+
+            header("Location: " . BASE_URL . "/usuarios/perfil");
             exit;
 
         } catch (\InvalidArgumentException $erro) {
@@ -284,6 +290,8 @@ class UsuarioController
 
     public function excluirConta(): void
     {
+        global $twig;
+
         if ($_SERVER["REQUEST_METHOD"] !== "POST") {
             http_response_code(405);
             exit("Método não permitido.");
@@ -303,55 +311,41 @@ class UsuarioController
         $senha = $_POST["senha_atual"] ?? "";
 
         try {
-            $excluido = $this->usuario->excluirPropriaConta(
-                $id,
-                $senha
+            $desativado = $this->usuario->excluirPropriaConta($id, $senha);
+
+            if (!$desativado) {
+                throw new \RuntimeException(
+                    "Não foi possível desativar sua conta."
+                );
+            }
+
+            unset(
+                $_SESSION["usuario_id"],
+                $_SESSION["usuario_nome"],
+                $_SESSION["csrf_usuario_token"]
             );
 
-            if (!$excluido) {
-                throw new \RuntimeException(
-                    "Não foi possível excluir sua conta."
-                );
-            }
+            $_SESSION["flash_success"] = "Sua conta foi desativada com sucesso.";
 
-            $_SESSION = [];
-
-            if (ini_get("session.use_cookies")) {
-                $params = session_get_cookie_params();
-
-                setcookie(
-                    session_name(),
-                    "",
-                    time() - 42000,
-                    $params["path"],
-                    $params["domain"],
-                    $params["secure"],
-                    $params["httponly"]
-                );
-            }
-
-            session_destroy();
-
-            header("Location: " . BASE_URL . "/usuarios/login?excluida=1");
+            header("Location: " . BASE_URL . "/usuarios/login");
             exit;
 
-        } catch (PDOException $erro) {
+        } catch (\PDOException $erro) {
             error_log($erro->getMessage());
-            http_response_code(500);
-            exit("Não foi possível excluir sua conta.");
+            $mensagemErro = "Ocorreu um erro ao desativar sua conta.";
 
         } catch (\InvalidArgumentException | \RuntimeException $erro) {
-            global $twig;
-
-            $usuario = $this->usuario->buscarPorId($id);
-
-            echo $twig->render("usuarios/perfil.twig", [
-                "usuario" => $usuario,
-                "csrf_token" => $_SESSION["csrf_usuario_token"],
-                "erro" => $erro->getMessage(),
-                "mensagem" => null
-            ]);
+            $mensagemErro = $erro->getMessage();
         }
+
+        $usuario = $this->usuario->buscarPorId($id);
+
+        echo $twig->render("usuarios/perfil.twig", [
+            "usuario" => $usuario,
+            "csrf_token" => $_SESSION["csrf_usuario_token"],
+            "erro" => $mensagemErro,
+            "mensagem" => null
+        ]);
     }
 
 

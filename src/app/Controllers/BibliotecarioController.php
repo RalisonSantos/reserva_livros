@@ -30,9 +30,11 @@ class BibliotecarioController
         if (empty($_SESSION["csrf_token"])) {
             $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
         }
-
+        $mensagem = $_SESSION["flash_success"] ?? null;
+        unset($_SESSION["flash_success"]);
         echo $twig->render("bibliotecarios/cadastrar.twig", [
-            "csrf_token" => $_SESSION["csrf_token"]
+            "csrf_token" => $_SESSION["csrf_token"],
+            "mensagem" => $mensagem
         ]);
     }
 
@@ -91,14 +93,17 @@ class BibliotecarioController
 
             $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
 
-            global $twig;
+            $_SESSION["flash_success"] = "Bibliotecário cadastrado com sucesso!";
 
-            echo $twig->render("bibliotecarios/cadastrar.twig", [
-                "csrf_token" => $_SESSION["csrf_token"],
-                "mensagem" => "Bibliotecário cadastrado com sucesso!"
-            ]);
+            // Se for o primeiro bibliotecário, encaminha para o login.
+            if (!$autenticado) {
+                header("Location: " . BASE_URL . "/bibliotecarios/login");
+                exit;
+            }
 
-            return;
+            // Se já estiver autenticado, retorna ao cadastro.
+            header("Location: " . BASE_URL . "/bibliotecarios/cadastrar");
+            exit;
 
         } catch (\PDOException $erro) {
             if ($erro->getCode() === "23000") {
@@ -130,9 +135,13 @@ class BibliotecarioController
             $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
         }
 
+        $mensagem = $_SESSION["flash_success"] ?? null;
+        unset($_SESSION["flash_success"]);
+
         echo $twig->render("bibliotecarios/login.twig", [
             "csrf_token" => $_SESSION["csrf_token"],
-            "erro" => null
+            "erro" => "E-mail ou senha incorretos.",
+            "mensagem" => null
         ]);
     }
 
@@ -172,7 +181,8 @@ class BibliotecarioController
 
         echo $twig->render("bibliotecarios/login.twig", [
             "csrf_token" => $_SESSION["csrf_token"],
-            "erro" => "E-mail ou senha incorretos."
+            "erro" => "E-mail ou senha incorretos.",
+            "mensagem" => null
         ]);
     }
 
@@ -194,10 +204,13 @@ class BibliotecarioController
             $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
         }
 
+        $mensagem = $_SESSION["flash_success"] ?? null;
+        unset($_SESSION["flash_success"]);
+
         echo $twig->render("bibliotecarios/perfil.twig", [
             "bibliotecario" => $dados,
             "csrf_token" => $_SESSION["csrf_token"],
-            "mensagem" => null,
+            "mensagem" => $mensagem,
             "erro" => null
         ]);
     }
@@ -259,14 +272,10 @@ class BibliotecarioController
 
             $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
 
-            $dados = $this->bibliotecario->buscarPorId($id);
+            $_SESSION["flash_success"] = "Perfil atualizado com sucesso!";
 
-            echo $twig->render("bibliotecarios/perfil.twig", [
-                "bibliotecario" => $dados,
-                "csrf_token" => $_SESSION["csrf_token"],
-                "mensagem" => "Perfil atualizado com sucesso!",
-                "erro" => null
-            ]);
+            header("Location: " . BASE_URL . "/bibliotecarios/perfil");
+            exit;
 
         } catch (\PDOException $erro) {
             if ($erro->getCode() === "23000") {
@@ -305,58 +314,48 @@ class BibliotecarioController
             exit("Token de segurança inválido.");
         }
 
-        $id = $_SESSION["bibliotecario_id"];
+        $id = (int) $_SESSION["bibliotecario_id"];
         $senha = $_POST["senha_atual"] ?? "";
 
         try {
-            $excluido = $this->bibliotecario->excluirPropriaConta(
+            $desativado = $this->bibliotecario->excluirPropriaConta(
                 $id,
                 $senha
             );
 
-            if (!$excluido) {
+            if (!$desativado) {
                 throw new \RuntimeException(
-                    "Não foi possível excluir sua conta."
+                    "Não foi possível desativar sua conta."
                 );
             }
 
-            $_SESSION = [];
+            unset(
+                $_SESSION["bibliotecario_id"],
+                $_SESSION["bibliotecario_nome"],
+                $_SESSION["csrf_token"]
+            );
 
-            if (ini_get("session.use_cookies")) {
-                $params = session_get_cookie_params();
+            $_SESSION["flash_success"] = "Sua conta foi desativada com sucesso.";
 
-                setcookie(
-                    session_name(),
-                    "",
-                    time() - 42000,
-                    $params["path"],
-                    $params["domain"],
-                    $params["secure"],
-                    $params["httponly"]
-                );
-            }
-
-            session_destroy();
-
-            header("Location: " . BASE_URL . "/bibliotecarios/login?excluida=1");
+            header("Location: " . BASE_URL . "/bibliotecarios/login");
             exit;
 
         } catch (\PDOException $erro) {
             error_log($erro->getMessage());
-
-            http_response_code(500);
-            exit("Não foi possível excluir sua conta.");
+            $mensagemErro = "Ocorreu um erro ao desativar sua conta.";
 
         } catch (\InvalidArgumentException | \RuntimeException $erro) {
-            $dados = $this->bibliotecario->buscarPorId($id);
-
-            echo $twig->render("bibliotecarios/perfil.twig", [
-                "bibliotecario" => $dados,
-                "csrf_token" => $_SESSION["csrf_token"],
-                "mensagem" => null,
-                "erro" => $erro->getMessage()
-            ]);
+            $mensagemErro = $erro->getMessage();
         }
+
+        $dados = $this->bibliotecario->buscarPorId($id);
+
+        echo $twig->render("bibliotecarios/perfil.twig", [
+            "bibliotecario" => $dados,
+            "csrf_token" => $_SESSION["csrf_token"],
+            "mensagem" => null,
+            "erro" => $mensagemErro
+        ]);
     }
 
     public function logout(): void

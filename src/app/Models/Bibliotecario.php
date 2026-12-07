@@ -13,7 +13,7 @@ class Bibliotecario
     public function contar(): int
     {
         $sql = $this->conexao->query(
-            "SELECT COUNT(*) FROM bibliotecarios"
+            "SELECT COUNT(*) FROM bibliotecarios WHERE ativo = 1"
         );
 
         return (int) $sql->fetchColumn();
@@ -73,7 +73,8 @@ class Bibliotecario
     {
         $sql = $this->conexao->prepare(
             "SELECT id, nome, email, senha FROM bibliotecarios
-                WHERE email = :email LIMIT 1"
+            WHERE email = :email AND ativo = 1
+            LIMIT 1"
         );
         $sql->execute([":email" => $email]);
         $bibliotecario = $sql->fetch();
@@ -126,10 +127,9 @@ class Bibliotecario
         $this->conexao->beginTransaction();
 
         try {
-            // Busca os dados do bibliotecário
             $sql = $this->conexao->prepare(
                 "SELECT id, senha FROM bibliotecarios
-                 WHERE id = :id FOR UPDATE"
+             WHERE id = :id AND ativo = 1 FOR UPDATE"
             );
 
             $sql->execute([":id" => $id]);
@@ -139,34 +139,21 @@ class Bibliotecario
                 throw new \InvalidArgumentException("Senha incorreta.");
             }
 
-            // Verifica se é o último bibliotecário
-            $sql = $this->conexao->query(
-                "SELECT COUNT(*) FROM bibliotecarios"
-            );
-
-            if ((int) $sql->fetchColumn() <= 1) {
-                throw new \RuntimeException(
-                    "Não é possível excluir a conta do último bibliotecário."
-                );
-            }
-
-            // Verifica se possui livros cadastrados
             $sql = $this->conexao->prepare(
-                "SELECT COUNT(*) FROM livros
-                 WHERE bibliotecario_id = :id"
+                "SELECT COUNT(*) FROM bibliotecarios
+             WHERE ativo = 1 AND id <> :id"
             );
 
             $sql->execute([":id" => $id]);
 
-            if ((int) $sql->fetchColumn() > 0) {
+            if ((int) $sql->fetchColumn() < 1) {
                 throw new \RuntimeException(
-                    "Não é possível excluir sua conta porque existem livros cadastrados por você."
+                    "Não é possível desativar a conta do último bibliotecário ativo."
                 );
             }
 
-            // Exclui a conta
             $sql = $this->conexao->prepare(
-                "DELETE FROM bibliotecarios WHERE id = :id"
+                "UPDATE bibliotecarios SET ativo = 0 WHERE id = :id"
             );
 
             $sql->execute([":id" => $id]);
