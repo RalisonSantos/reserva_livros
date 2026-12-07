@@ -123,7 +123,7 @@ class UsuarioController
 
         echo $twig->render("usuarios/login.twig", [
             "csrf_token" => $_SESSION["csrf_usuario_token"],
-            "erro" => "E-mail ou senha incorretos.",
+            "erro" => "",
             "mensagem" => null
         ]);
     }

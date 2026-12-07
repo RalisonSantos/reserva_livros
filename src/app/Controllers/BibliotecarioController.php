@@ -140,7 +140,7 @@ class BibliotecarioController
 
         echo $twig->render("bibliotecarios/login.twig", [
             "csrf_token" => $_SESSION["csrf_token"],
-            "erro" => "E-mail ou senha incorretos.",
+            "erro" => "",
             "mensagem" => null
         ]);
     }
