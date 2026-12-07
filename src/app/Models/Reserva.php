@@ -29,7 +29,6 @@ class Reserva
     }
 
     // Verifica se outro aluno já possui uma reserva ativa
-
     private function possuiOutraReserva(
         int $livroId,
         ?int $reservaIgnorada = null
@@ -37,13 +36,13 @@ class Reserva
 
         $sql = $this->conexao->prepare(
             "SELECT id FROM reservas
-         WHERE livro_id = :livro_id
-         AND status IN ('PENDENTE', 'APROVADA', 'ATIVA')
-         AND (
-             :reserva_ignorada_check_null IS NULL
-             OR id <> :reserva_ignorada_compare
-         )
-         LIMIT 1"
+             WHERE livro_id = :livro_id
+             AND status IN ('PENDENTE', 'APROVADA', 'ATIVA')
+             AND (
+                 :reserva_ignorada_check_null IS NULL
+                 OR id <> :reserva_ignorada_compare
+             )
+             LIMIT 1"
         );
 
         $sql->execute([
@@ -55,14 +54,28 @@ class Reserva
         return (bool) $sql->fetch();
     }
 
-
     // Cadastrar uma solicitação de reserva
     public function cadastrar(int $usuarioId, int $livroId): bool
     {
         try {
             $this->conexao->beginTransaction();
 
-            // Bloqueia o registro do livro durante a operação
+            // Verifica se o usuário está ativo.
+            $sql = $this->conexao->prepare(
+                "SELECT id FROM usuarios
+                 WHERE id = :usuario_id AND ativo = 1
+                 FOR UPDATE"
+            );
+
+            $sql->execute([":usuario_id" => $usuarioId]);
+
+            if (!$sql->fetch()) {
+                throw new \RuntimeException(
+                    "Não é possível solicitar uma reserva com uma conta desativada."
+                );
+            }
+
+            // Verifica se o livro existe.
             $sql = $this->conexao->prepare(
                 "SELECT id FROM livros
                  WHERE id = :livro_id
@@ -75,7 +88,7 @@ class Reserva
                 throw new \RuntimeException("Livro não encontrado.");
             }
 
-            // Verifica se o próprio aluno já possui reserva
+            // Verifica se o aluno já possui reserva para este livro.
             $sql = $this->conexao->prepare(
                 "SELECT id FROM reservas
                  WHERE usuario_id = :usuario_id
@@ -95,21 +108,21 @@ class Reserva
                 );
             }
 
-            // Verifica se existe empréstimo ativo
+            // Verifica se existe empréstimo ativo.
             if ($this->possuiEmprestimoAtivo($livroId)) {
                 throw new \RuntimeException(
                     "Este livro está emprestado e não está disponível."
                 );
             }
 
-            // Verifica se outro aluno já reservou o livro
+            // Verifica se outro aluno já reservou o livro.
             if ($this->possuiOutraReserva($livroId)) {
                 throw new \RuntimeException(
                     "Este livro já possui uma reserva em andamento."
                 );
             }
 
-            // Registra a solicitação
+            // Registra a solicitação.
             $sql = $this->conexao->prepare(
                 "INSERT INTO reservas (usuario_id, livro_id, status)
                  VALUES (:usuario_id, :livro_id, 'PENDENTE')"
@@ -203,15 +216,15 @@ class Reserva
         try {
             $this->conexao->beginTransaction();
 
-            // Descobre qual livro pertence à reserva
+            // Busca o usuário e o livro da reserva.
             $sql = $this->conexao->prepare(
-                "SELECT livro_id FROM reservas
+                "SELECT usuario_id, livro_id
+                 FROM reservas
                  WHERE id = :id AND status = 'PENDENTE'"
             );
 
             $sql->execute([":id" => $id]);
-
-            $reserva = $sql->fetch();
+            $reserva = $sql->fetch(PDO::FETCH_ASSOC);
 
             if (!$reserva) {
                 throw new \RuntimeException(
@@ -219,9 +232,25 @@ class Reserva
                 );
             }
 
+            $usuarioId = (int) $reserva["usuario_id"];
             $livroId = (int) $reserva["livro_id"];
 
-            // Bloqueia o livro durante a aprovação
+            // Impede aprovação para usuários desativados.
+            $sql = $this->conexao->prepare(
+                "SELECT id FROM usuarios
+                 WHERE id = :usuario_id AND ativo = 1
+                 FOR UPDATE"
+            );
+
+            $sql->execute([":usuario_id" => $usuarioId]);
+
+            if (!$sql->fetch()) {
+                throw new \RuntimeException(
+                    "Não é possível aprovar esta reserva: a conta do usuário está desativada."
+                );
+            }
+
+            // Bloqueia o livro durante a aprovação.
             $sql = $this->conexao->prepare(
                 "SELECT id FROM livros
                  WHERE id = :livro_id
@@ -234,7 +263,7 @@ class Reserva
                 throw new \RuntimeException("Livro não encontrado.");
             }
 
-            // Confirma que a reserva continua pendente
+            // Confirma que a reserva continua pendente.
             $sql = $this->conexao->prepare(
                 "SELECT id FROM reservas
                  WHERE id = :id AND status = 'PENDENTE'
@@ -249,21 +278,19 @@ class Reserva
                 );
             }
 
-            // Verifica empréstimos ativos
             if ($this->possuiEmprestimoAtivo($livroId)) {
                 throw new \RuntimeException(
                     "Não é possível aprovar: o livro está emprestado."
                 );
             }
 
-            // Verifica outras reservas do mesmo livro
             if ($this->possuiOutraReserva($livroId, $id)) {
                 throw new \RuntimeException(
                     "Não é possível aprovar: outro aluno já possui uma reserva para este livro."
                 );
             }
 
-            // Aprova a reserva
+            // Aprova a reserva.
             $sql = $this->conexao->prepare(
                 "UPDATE reservas
                  SET status = 'APROVADA',
@@ -311,7 +338,6 @@ class Reserva
         return $sql->rowCount() > 0;
     }
 
-
     // Listar reservas aprovadas que aguardam retirada
     public function listarAprovadas(): array
     {
@@ -332,14 +358,13 @@ class Reserva
         return $sql->fetchAll(PDO::FETCH_ASSOC);
     }
 
-
     // Cancelar uma reserva pendente ou aprovada
     public function cancelar(int $id): bool
     {
         try {
             $this->conexao->beginTransaction();
 
-            // Descobre o livro relacionado à reserva
+            // Descobre o livro relacionado à reserva.
             $sql = $this->conexao->prepare(
                 "SELECT livro_id FROM reservas WHERE id = :id"
             );
@@ -353,20 +378,20 @@ class Reserva
 
             $livroId = (int) $reserva["livro_id"];
 
-            // Bloqueia o livro durante o cancelamento
+            // Bloqueia o livro durante o cancelamento.
             $sql = $this->conexao->prepare(
                 "SELECT id FROM livros
-             WHERE id = :livro_id
-             FOR UPDATE"
+                 WHERE id = :livro_id
+                 FOR UPDATE"
             );
 
             $sql->execute([":livro_id" => $livroId]);
 
-            // Bloqueia e verifica novamente a reserva
+            // Bloqueia e verifica novamente a reserva.
             $sql = $this->conexao->prepare(
                 "SELECT status FROM reservas
-             WHERE id = :id
-             FOR UPDATE"
+                 WHERE id = :id
+                 FOR UPDATE"
             );
 
             $sql->execute([":id" => $id]);
@@ -381,7 +406,7 @@ class Reserva
                 );
             }
 
-            // Impede cancelar uma reserva que já virou empréstimo
+            // Impede cancelar uma reserva que já virou empréstimo.
             if ($this->possuiEmprestimoAtivo($livroId)) {
                 throw new \RuntimeException(
                     "Não é possível cancelar: existe um empréstimo ativo para este livro."
@@ -390,8 +415,8 @@ class Reserva
 
             $sql = $this->conexao->prepare(
                 "UPDATE reservas
-             SET status = 'CANCELADA'
-             WHERE id = :id"
+                 SET status = 'CANCELADA'
+                 WHERE id = :id"
             );
 
             $sql->execute([":id" => $id]);
@@ -408,6 +433,5 @@ class Reserva
             throw $e;
         }
     }
-
 }
 ?>

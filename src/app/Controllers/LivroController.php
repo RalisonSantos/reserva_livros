@@ -42,8 +42,6 @@ class LivroController
         }
     }
 
-
-
     private function salvarArquivo(?array $arquivo): string
     {
         if (
@@ -62,16 +60,13 @@ class LivroController
             throw new \InvalidArgumentException("Arquivo enviado inválido.");
         }
 
-        // Limite de 5 MB
         if ($arquivo["size"] > 5 * 1024 * 1024) {
             throw new \InvalidArgumentException("A imagem deve ter no máximo 5 MB.");
         }
 
-        // Verifica o conteúdo real do arquivo
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $tipo = $finfo->file($arquivo["tmp_name"]);
 
-        // Somente estes formatos são permitidos
         $tiposPermitidos = [
             "image/jpeg" => "jpg",
             "image/png" => "png",
@@ -84,14 +79,12 @@ class LivroController
             );
         }
 
-        // Confirma que o arquivo é realmente uma imagem
         $imagem = getimagesize($arquivo["tmp_name"]);
 
         if ($imagem === false || $imagem["mime"] !== $tipo) {
             throw new \InvalidArgumentException("O arquivo enviado não é uma imagem válida.");
         }
 
-        // Pasta de armazenamento
         $diretorio = dirname(__DIR__, 3) . "/public/uploads/livros";
 
         if (!is_dir($diretorio)) {
@@ -100,7 +93,6 @@ class LivroController
             }
         }
 
-        // Nome aleatório, sem utilizar o nome original
         $nomeArquivo = bin2hex(random_bytes(16)) . "." . $tiposPermitidos[$tipo];
 
         if (
@@ -114,7 +106,6 @@ class LivroController
 
         return "uploads/livros/" . $nomeArquivo;
     }
-
 
     private function dadosFormulario(): array
     {
@@ -151,7 +142,6 @@ class LivroController
         );
     }
 
-
     public function cadastrar(): void
     {
         global $twig;
@@ -170,7 +160,6 @@ class LivroController
         $anoPublicacao = $ano !== "" ? (int) $ano : null;
 
         try {
-            // Valida e salva a imagem
             $arquivo = $this->salvarArquivo($_FILES["arquivo"] ?? null);
 
             $this->livro->cadastrar(
@@ -198,7 +187,6 @@ class LivroController
         }
     }
 
-
     public function formularioEdicao(): void
     {
         global $twig;
@@ -217,7 +205,6 @@ class LivroController
             ["livro" => $livro]
         ));
     }
-
 
     public function editar(): void
     {
@@ -251,7 +238,6 @@ class LivroController
         $novoArquivo = null;
 
         try {
-            // Verifica se uma nova imagem foi enviada
             if (
                 isset($_FILES["arquivo"]) &&
                 $_FILES["arquivo"]["error"] !== UPLOAD_ERR_NO_FILE
@@ -271,7 +257,6 @@ class LivroController
                 $arquivoAtual
             );
 
-            // Remove a capa anterior somente após atualizar o banco
             if ($novoArquivo !== null && !empty($livroAtual["arquivo"])) {
                 $caminhoAntigo = dirname(__DIR__, 3)
                     . "/public/" . $livroAtual["arquivo"];
@@ -285,7 +270,6 @@ class LivroController
             exit;
 
         } catch (\InvalidArgumentException $erro) {
-            // Remove a nova imagem caso a validação falhe
             if ($novoArquivo !== null) {
                 $caminhoNovo = dirname(__DIR__, 3)
                     . "/public/" . $novoArquivo;
@@ -300,8 +284,6 @@ class LivroController
         }
     }
 
-
-
     public function excluir(): void
     {
         $this->validarToken();
@@ -314,7 +296,6 @@ class LivroController
         }
 
         try {
-            // Busca o livro antes de excluí-lo
             $livro = $this->livro->buscar($id);
 
             if (!$livro) {
@@ -322,10 +303,8 @@ class LivroController
                 exit("Livro não encontrado.");
             }
 
-            // Exclui o registro do banco
             $this->livro->excluir($id);
 
-            // Remove a imagem da capa
             if (!empty($livro["arquivo"])) {
                 $caminhoArquivo = dirname(__DIR__, 3)
                     . "/public/" . $livro["arquivo"];
@@ -344,12 +323,17 @@ class LivroController
         }
     }
 
-
     public function consultar(): void
     {
         global $twig;
 
-        $livros = $this->livro->listar();
+        $termoBusca = trim($_GET["q"] ?? "");
+
+        if ($termoBusca !== "") {
+            $livros = $this->livro->buscarParaConsulta($termoBusca);
+        } else {
+            $livros = $this->livro->listar();
+        }
 
         $livrosPorCategoria = [];
 
@@ -361,17 +345,19 @@ class LivroController
 
         ksort($livrosPorCategoria);
 
-        if (isset($_SESSION["usuario_id"]) && empty($_SESSION["csrf_reserva_token"])) {
+        if (
+            isset($_SESSION["usuario_id"]) &&
+            empty($_SESSION["csrf_reserva_token"])
+        ) {
             $_SESSION["csrf_reserva_token"] = bin2hex(random_bytes(32));
         }
 
         echo $twig->render("livros/consultar.twig", [
             "livrosPorCategoria" => $livrosPorCategoria,
+            "termo_busca" => $termoBusca,
             "usuario_autenticado" => isset($_SESSION["usuario_id"]),
             "csrf_reserva_token" => $_SESSION["csrf_reserva_token"] ?? null
         ]);
     }
-
-
 }
 ?>

@@ -192,24 +192,84 @@ class Usuario
             throw new \InvalidArgumentException("Informe sua senha.");
         }
 
-        $sql = $this->conexao->prepare(
-            "SELECT senha FROM usuarios WHERE id = :id LIMIT 1"
-        );
+        try {
+            $this->conexao->beginTransaction();
 
-        $sql->execute([":id" => $id]);
-        $usuario = $sql->fetch(PDO::FETCH_ASSOC);
+            // Bloqueia o usuário durante a verificação.
+            $sql = $this->conexao->prepare(
+                "SELECT senha, ativo
+             FROM usuarios
+             WHERE id = :id
+             FOR UPDATE"
+            );
 
-        if (!$usuario || !password_verify($senha, $usuario["senha"])) {
-            throw new \InvalidArgumentException("Senha incorreta.");
+            $sql->execute([":id" => $id]);
+            $usuario = $sql->fetch(PDO::FETCH_ASSOC);
+
+            if (!$usuario || (int) $usuario["ativo"] !== 1) {
+                throw new \RuntimeException(
+                    "Esta conta já está desativada ou não existe."
+                );
+            }
+
+            if (!password_verify($senha, $usuario["senha"])) {
+                throw new \InvalidArgumentException("Senha incorreta.");
+            }
+
+            // Verifica reservas em andamento.
+            $sql = $this->conexao->prepare(
+                "SELECT COUNT(*)
+             FROM reservas
+             WHERE usuario_id = :id
+             AND status IN ('PENDENTE', 'APROVADA', 'ATIVA')"
+            );
+
+            $sql->execute([":id" => $id]);
+            $reservasEmAndamento = (int) $sql->fetchColumn();
+
+            // Verifica empréstimos ativos ou atrasados.
+            $sql = $this->conexao->prepare(
+                "SELECT COUNT(*)
+             FROM emprestimos
+             WHERE usuario_id = :id
+             AND status IN ('ATIVO', 'ATRASADO')"
+            );
+
+            $sql->execute([":id" => $id]);
+            $emprestimosEmAndamento = (int) $sql->fetchColumn();
+
+            if ($reservasEmAndamento > 0 || $emprestimosEmAndamento > 0) {
+                throw new \RuntimeException(
+                    "Não é possível desativar sua conta enquanto houver reservas pendentes, aprovadas ou ativas, ou empréstimos ativos ou atrasados. Resolva essas pendências primeiro."
+                );
+            }
+
+            // Desativa a conta sem apagar os registros.
+            $sql = $this->conexao->prepare(
+                "UPDATE usuarios
+             SET ativo = 0
+             WHERE id = :id AND ativo = 1"
+            );
+
+            $sql->execute([":id" => $id]);
+
+            if ($sql->rowCount() !== 1) {
+                throw new \RuntimeException(
+                    "Não foi possível desativar sua conta."
+                );
+            }
+
+            $this->conexao->commit();
+
+            return true;
+
+        } catch (\Throwable $e) {
+            if ($this->conexao->inTransaction()) {
+                $this->conexao->rollBack();
+            }
+
+            throw $e;
         }
-
-        $sql = $this->conexao->prepare(
-            "UPDATE usuarios SET ativo = 0 WHERE id = :id"
-        );
-
-        $sql->execute([":id" => $id]);
-
-        return $sql->rowCount() === 1;
     }
 
 

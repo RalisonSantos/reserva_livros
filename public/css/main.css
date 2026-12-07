@@ -23,10 +23,6 @@ a {
   text-decoration: none;
 }
 
-.txt-card-h1 {
-  font-size: 4.5rem !important;
-  font-family: var(--secondary-font) !important;
-}
 .responsive-svg {
   width: 100%;
   height: auto;

@@ -29,6 +29,53 @@
             </nav>
         </header>
 
+        <section class="busca-livros">
+
+            <form
+                method="GET"
+                action="{{ base_url }}/livros/consultar"
+                class="form-busca"
+            >
+
+                <label for="q">Buscar no acervo</label>
+
+                <div class="campo-busca">
+
+                    <input
+                        type="search"
+                        id="q"
+                        name="q"
+                        value="{{ termo_busca }}"
+                        placeholder="Digite título, autor ou categoria..."
+                        aria-label="Buscar livros por título, autor ou categoria"
+                    >
+
+                    <button type="submit">
+                        Buscar
+                    </button>
+
+                    {% if termo_busca %}
+                        <a
+                            href="{{ base_url }}/livros/consultar"
+                            class="limpar-busca"
+                        >
+                            Limpar
+                        </a>
+                    {% endif %}
+
+                </div>
+
+            </form>
+
+            {% if termo_busca %}
+                <p class="resultado-busca">
+                    Resultados para:
+                    <strong>{{ termo_busca }}</strong>
+                </p>
+            {% endif %}
+
+        </section>
+
         {% for categoria, livros in livrosPorCategoria %}
 
             <section class="secao-categoria">
@@ -56,6 +103,7 @@
                             {% endif %}
 
                             <div class="informacoes-livro">
+
                                 <h3>{{ livro.titulo }}</h3>
 
                                 <p>
@@ -75,23 +123,34 @@
                                         {{ livro.descricao }}
                                     </p>
                                 {% endif %}
+
                             </div>
 
-                            
-                            
                             <div class="acoes-livro">
+
                                 {% if usuario_autenticado %}
 
                                     <form
                                         action="{{ base_url }}/reservas/solicitar"
                                         method="POST"
                                     >
-                                        <input type="hidden" name="csrf_token" value="{{ csrf_reserva_token }}">
-                                        <input type="hidden" name="livro_id" value="{{ livro.id }}">
+
+                                        <input
+                                            type="hidden"
+                                            name="csrf_token"
+                                            value="{{ csrf_reserva_token }}"
+                                        >
+
+                                        <input
+                                            type="hidden"
+                                            name="livro_id"
+                                            value="{{ livro.id }}"
+                                        >
 
                                         <button type="submit">
                                             Solicitar reserva
                                         </button>
+
                                     </form>
 
                                 {% else %}
@@ -101,9 +160,8 @@
                                     </a>
 
                                 {% endif %}
+
                             </div>
-
-
 
                         </article>
 
@@ -116,7 +174,13 @@
         {% else %}
 
             <p class="sem-livros">
-                Nenhum livro cadastrado no momento.
+
+                {% if termo_busca %}
+                    Nenhum livro encontrado para "{{ termo_busca }}".
+                {% else %}
+                    Nenhum livro cadastrado no momento.
+                {% endif %}
+
             </p>
 
         {% endfor %}

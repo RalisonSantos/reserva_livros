@@ -122,6 +122,7 @@ class BibliotecarioController
     }
 
 
+
     public function formularioLogin(): void
     {
         global $twig;
@@ -141,9 +142,10 @@ class BibliotecarioController
         echo $twig->render("bibliotecarios/login.twig", [
             "csrf_token" => $_SESSION["csrf_token"],
             "erro" => "",
-            "mensagem" => null
+            "mensagem" => $mensagem
         ]);
     }
+
 
     public function login(): void
     {

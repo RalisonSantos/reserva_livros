@@ -30,6 +30,40 @@ class Livro
         return $this->conexao->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function buscarParaConsulta(string $termo): array
+    {
+        $termo = trim($termo);
+
+        if ($termo === "") {
+            return $this->listar();
+        }
+
+        $sql = "SELECT
+                    livros.*,
+                    autores.nome AS nome_autor,
+                    categorias.nome AS nome_categoria,
+                    bibliotecarios.nome AS nome_bibliotecario
+                FROM livros
+                INNER JOIN autores ON livros.autor_id = autores.id
+                INNER JOIN categorias ON livros.categoria_id = categorias.id
+                INNER JOIN bibliotecarios ON livros.bibliotecario_id = bibliotecarios.id
+                WHERE livros.titulo LIKE :titulo
+                   OR autores.nome LIKE :autor
+                   OR categorias.nome LIKE :categoria
+                ORDER BY livros.id DESC";
+
+        $consulta = $this->conexao->prepare($sql);
+        $busca = "%" . $termo . "%";
+
+        $consulta->execute([
+            "titulo" => $busca,
+            "autor" => $busca,
+            "categoria" => $busca
+        ]);
+
+        return $consulta->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function buscar(int $id): array|false
     {
         $sql = "SELECT * FROM livros WHERE id = :id";
@@ -177,8 +211,10 @@ class Livro
             throw new InvalidArgumentException("O ISBN deve ter no máximo 20 caracteres.");
         }
 
-        if ($anoPublicacao !== null &&
-            ($anoPublicacao < 1901 || $anoPublicacao > 2155)) {
+        if (
+            $anoPublicacao !== null &&
+            ($anoPublicacao < 1901 || $anoPublicacao > 2155)
+        ) {
             throw new InvalidArgumentException("O ano de publicação é inválido.");
         }
 

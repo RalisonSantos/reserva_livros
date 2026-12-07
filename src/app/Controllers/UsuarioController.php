@@ -105,6 +105,7 @@ class UsuarioController
         }
     }
 
+
     public function formularioLogin(): void
     {
         global $twig;
@@ -124,9 +125,10 @@ class UsuarioController
         echo $twig->render("usuarios/login.twig", [
             "csrf_token" => $_SESSION["csrf_usuario_token"],
             "erro" => "",
-            "mensagem" => null
+            "mensagem" => $mensagem
         ]);
     }
+
 
     public function login(): void
     {
