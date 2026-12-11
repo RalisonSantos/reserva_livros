@@ -1,10 +1,3 @@
--- =========================================================
--- Biblioteca Digital
--- Insere autores, categorias e livros de demonstracao.
--- Pode ser executado novamente sem duplicar esses registros.
--- Execute depois de cadastrar pelo menos um bibliotecario ativo.
--- =========================================================
-
 USE biblioteca_digital;
 
 -- ---------------------------------------------------------

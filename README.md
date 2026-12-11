@@ -1,6 +1,6 @@
-# reserva_livros
+# Reserva Livros
 
-**Alunos:** Ralison Ruan, Matheus Moura e Henrique Fonseca.
+**Integrantes:** Ralison Ruan, Matheus Moura e Henrique Fonseca.
 
 ## Proposta
 
@@ -26,6 +26,31 @@ O sistema utiliza o padrão arquitetural MVC (Model-View-Controller), organizand
 - **Controllers:** processamento das requisições e comunicação entre Models e Views.
 - **Core:** gerenciamento das rotas e funcionalidades centrais.
 
+## Estrutura do projeto
+
+A organização principal do projeto é:
+
+```text
+reserva_livros/
+├── config/
+├── documentacao/
+│   └── bd/
+├── public/
+│   ├── css/
+│   ├── js/
+│   ├── uploads/
+│   └── index.php
+├── src/
+│   └── app/
+│       ├── Controllers/
+│       ├── Core/
+│       ├── Models/
+│       └── Views/
+├── vendor/
+├── composer.json
+└── README.md
+```
+
 ## Requisitos para execução
 
 - Windows.
@@ -39,18 +64,15 @@ O sistema utiliza o padrão arquitetural MVC (Model-View-Controller), organizand
 
 ### 1. Baixar o projeto
 
-Recomendamos baixar o arquivo ZIP disponibilizado na seção Releases do GitHub.
+1. Acesse o repositório: https://github.com/RalisonSantos/reserva_livros/.
+2. Baixe o projeto em formato ZIP.
+3. Extraia o arquivo baixado.
+4. Se necessário, renomeie a pasta extraída para `reserva_livros`.
+5. Coloque a pasta diretamente em `C:\xampp\htdocs\`.
 
-**[Baixar Biblioteca Digital – versão 1.0.0](https://github.com/RalisonSantos/reserva_livros/releases/tag/v1.0.0)**
+Ao final, o caminho do projeto deverá ser:
 
-Após acessar a página:
-
-1. Localize a seção **Assets**.
-2. Baixe o arquivo `reserva_livros.zip`.
-3. Extraia o arquivo.
-4. Coloque a pasta `reserva_livros` diretamente em `C:\xampp\htdocs\`.
-
-**Atenção:** recomendamos utilizar o ZIP disponibilizado na Release. O botão `Code → Download ZIP` gera uma pasta com o sufixo da branch, como `reserva_livros-main`. Nesse caso, será necessário renomeá-la para `reserva_livros` antes da instalação.
+`C:\xampp\htdocs\reserva_livros`
 
 #### Alternativa: baixar utilizando Git
 
@@ -68,7 +90,7 @@ Caso ainda não tenha o XAMPP instalado, baixe pelo site oficial:
 
 https://www.apachefriends.org/pt_br/index.html
 
-Instale o programa e mantenha o caminho padrão:
+Instale o programa e, se possível, mantenha o caminho padrão:
 
 `C:\xampp`
 
@@ -80,7 +102,7 @@ https://getcomposer.org/download/
 
 Na seção Windows, baixe o instalador `Composer-Setup.exe`.
 
-Depois:
+Durante a instalação:
 
 1. Execute o instalador.
 2. Quando solicitado o caminho do PHP, selecione:
@@ -107,9 +129,17 @@ cd C:\xampp\htdocs\reserva_livros
 
 ### 5. Habilitar ZIP e instalar as dependências
 
-Abra o PowerShell como administrador e execute o bloco abaixo dentro da pasta principal do projeto, onde está localizado o arquivo `composer.json`.
+O projeto utiliza o Composer para instalar suas dependências. Antes de executar a instalação, verifique se a extensão ZIP do PHP está habilitada:
 
-O comando habilita a extensão ZIP no PHP do XAMPP e instala automaticamente as dependências do projeto.
+```powershell
+php -m | findstr /i zip
+```
+
+Se o comando retornar `zip`, a extensão já está habilitada e você pode seguir para `composer install`.
+
+Se a extensão não estiver habilitada, abra o PowerShell como administrador e execute o bloco abaixo dentro da pasta principal do projeto, onde está localizado o arquivo `composer.json`.
+
+O comando cria uma cópia de segurança do `php.ini`, habilita a extensão ZIP no PHP do XAMPP e instala as dependências do projeto.
 
 ```powershell
 $php = "C:\xampp\php"
@@ -175,7 +205,7 @@ else {
 }
 ```
 
-**Observação:** o comando cria uma cópia de segurança do `php.ini` antes de modificá-lo. Se o arquivo `php_zip.dll` não existir ou houver algum problema na configuração do PHP, será necessário corrigir a instalação.
+**Observação:** se a extensão ZIP já estiver habilitada, não é necessário executar o bloco de configuração do `php.ini`. Nesse caso, basta executar `composer install`. Se houver erro ao habilitar a extensão, verifique se o arquivo `php_zip.dll` existe em `C:\xampp\php\ext`.
 
 ## Configuração do banco de dados
 
@@ -185,9 +215,11 @@ else {
    http://localhost/phpmyadmin
 
 3. Importe o arquivo `biblioteca_digital.sql`, localizado na pasta `documentacao/bd`. Ele criará o banco de dados e suas tabelas.
-4. Acesse o sistema e realize o cadastro do primeiro bibliotecário.
+4. Acesse o sistema e realize o cadastro do primeiro bibliotecário pela tela inicial.
 5. Após cadastrar o bibliotecário, importe o arquivo `dados_iniciais.sql`, localizado na mesma pasta, para inserir os dados iniciais de autores, categorias e livros.
 6. Confira as configurações de conexão com o banco de dados no arquivo `config/conexao.php`.
+
+**Importante:** mantenha a ordem indicada. O arquivo `dados_iniciais.sql` depende da existência de pelo menos um bibliotecário ativo para cadastrar os livros de demonstração. O primeiro bibliotecário é cadastrado pelo próprio sistema; os demais são cadastrados por um bibliotecário autenticado.
 
 ### Configuração padrão utilizada
 
@@ -217,10 +249,14 @@ http://localhost/reserva_livros/public/
 - Gerenciamento de empréstimos.
 - Registro de retirada e devolução.
 - Avaliação de livros.
+- Interface responsiva para computadores, tablets e celulares.
 
 ## Banco de dados
 
-Os scripts SQL para criação e população do banco de dados estão disponíveis na pasta `documentacao/bd`.
+Os scripts SQL para criação e população do banco de dados estão disponíveis na pasta `documentacao/bd`:
+
+- `biblioteca_digital.sql`: cria o banco de dados e suas tabelas.
+- `dados_iniciais.sql`: insere autores, categorias e livros para demonstração.
 
 ## Projeto acadêmico
 

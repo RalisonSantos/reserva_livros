@@ -1,9 +1,3 @@
--- =========================================================
--- Biblioteca Digital
--- Cria a estrutura atual do banco de dados.
--- Execute somente em um banco novo/vazio.
--- =========================================================
-
 CREATE DATABASE IF NOT EXISTS biblioteca_digital
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
@@ -13,7 +7,6 @@ USE biblioteca_digital;
 -- ---------------------------------------------------------
 -- Bibliotecarios
 -- O primeiro bibliotecario sera cadastrado pelo proprio sistema.
--- ativo = 1: conta ativa | ativo = 0: conta desativada
 -- ---------------------------------------------------------
 CREATE TABLE bibliotecarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -65,7 +58,7 @@ CREATE TABLE livros (
     categoria_id INT NOT NULL,
     bibliotecario_id INT NOT NULL,
     isbn VARCHAR(20),
-    ano_publicacao YEAR,
+    ano_publicacao SMALLINT UNSIGNED,
     descricao TEXT,
     arquivo VARCHAR(255),
     data_cadastro DATETIME DEFAULT CURRENT_TIMESTAMP,

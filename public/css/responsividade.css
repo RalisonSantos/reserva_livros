@@ -1,0 +1,209 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  max-width: 100%;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
+
+.container,
+.painel,
+.autenticacao,
+.caixa,
+.card-livro,
+.card-autor,
+.card-categoria,
+.informacoes-livro,
+.informacoes-autor,
+.informacoes-categoria {
+  min-width: 0;
+}
+
+/* Textos e títulos podem quebrar sem aumentar a largura da página. */
+h1,
+h2,
+h3,
+.cabecalho p,
+.card-livro,
+.card-autor,
+.card-categoria {
+  overflow-wrap: anywhere;
+}
+
+/* As tabelas continuam rolando dentro do próprio contêiner. */
+.tabela-container {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  .container {
+    width: 100%;
+    max-width: 100%;
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .cabecalho h1,
+  .painel h1,
+  .autenticacao h1,
+  .caixa h1 {
+    font-size: clamp(1.35rem, 4.5vw, 1.8rem);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .cabecalho h2,
+  .painel h2,
+  .formulario h2,
+  .livros h2,
+  .autores h2,
+  .categorias h2,
+  .reservas h2,
+  .titulo-categoria h2 {
+    font-size: clamp(1.15rem, 3.8vw, 1.55rem);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .navegacao {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .navegacao a {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .lista-livros,
+  .lista-autores,
+  .lista-categorias {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+
+  .campo-busca,
+  .busca-livros {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .campo-busca input {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .acoes,
+  .acoes-livro {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 20px 14px;
+  }
+
+  .cabecalho h1,
+  .painel h1,
+  .autenticacao h1,
+  .caixa h1 {
+    font-size: clamp(1.2rem, 5.5vw, 1.5rem);
+    line-height: 1.2;
+  }
+
+  .cabecalho h2,
+  .painel h2,
+  .formulario h2,
+  .livros h2,
+  .autores h2,
+  .categorias h2,
+  .reservas h2,
+  .titulo-categoria h2 {
+    font-size: clamp(1.05rem, 4.8vw, 1.3rem);
+    line-height: 1.25;
+  }
+
+  .autenticacao,
+  .caixa,
+  .painel {
+    width: 100%;
+    max-width: 100%;
+    padding: 22px 16px;
+  }
+
+  .navegacao {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .navegacao a {
+    width: 100%;
+    text-align: center;
+  }
+
+  .lista-livros,
+  .lista-autores,
+  .lista-categorias {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .campo-busca {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .campo-busca input {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .acoes,
+  .acoes-livro {
+    align-items: stretch;
+  }
+
+  .acoes > *,
+  .acoes-livro > * {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .autenticacao,
+  .caixa,
+  .painel {
+    padding: 18px 12px;
+  }
+}

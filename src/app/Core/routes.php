@@ -22,7 +22,7 @@ use App\Controllers\EmprestimoController;
 use App\Models\Avaliacao;
 use App\Controllers\AvaliacaoController;
 
-require_once __DIR__ . "/router.php";
+require_once __DIR__ . "/Router.php";
 
 $router = new Router();
 
